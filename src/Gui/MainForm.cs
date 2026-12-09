@@ -369,6 +369,16 @@ class MainForm : Form
         return ((int)t.TotalMinutes).ToString("00") + ":" + t.Seconds.ToString("00");
     }
 
+    // Menu ticks: Windows draws the check mark tiny at high DPI (125%, 150%), so an active item also
+    // gets a normal-size "✔" after its text (user feedback: "show that I use those settings").
+    const string OnMark = "   ✔";
+    static void SetOn(ToolStripMenuItem mi, bool on)
+    {
+        mi.Checked = on;
+        string t = mi.Text.EndsWith(OnMark) ? mi.Text.Substring(0, mi.Text.Length - OnMark.Length) : mi.Text;
+        mi.Text = on ? t + OnMark : t;
+    }
+
     void UpdateUi()
     {
         bool playing = player != null;
@@ -387,7 +397,6 @@ class MainForm : Form
         btnRec.Enabled = !playing;
         btnOpen.Enabled = btnSave.Enabled = btnEdit.Enabled = !busy;
         btnSpeed.Enabled = btnLoop.Enabled = btnPrefs.Enabled = !busy;
-        miSimplify.Checked = simplifyMoves;
         btnSpeed.Text = "Speed\n" + SpeedText(speed);
         btnLoop.Text = "Loop\n×" + loopText;
         bool preset = false;
@@ -395,14 +404,15 @@ class MainForm : Form
         {
             ToolStripMenuItem mi = i as ToolStripMenuItem;
             if (mi == null || mi.Tag == null) continue;   // the "Custom speed..." item has no preset value
-            mi.Checked = (double)mi.Tag == speed;
+            SetOn(mi, (double)mi.Tag == speed);
             if (mi.Checked) preset = true;
         }
-        miCustomSpeed.Checked = !preset;
         miCustomSpeed.Text = preset ? "Custom speed..." : "Custom speed... (" + SpeedText(speed) + ")";
-        foreach (ToolStripItem i in btnLoop.DropDownItems) { ToolStripMenuItem mi = i as ToolStripMenuItem; if (mi != null && mi.Tag != null) mi.Checked = (int)mi.Tag == loops; }
-        miTopMost.Checked = TopMost;
-        miHide.Checked = hideWhilePlaying;
+        SetOn(miCustomSpeed, !preset);
+        foreach (ToolStripItem i in btnLoop.DropDownItems) { ToolStripMenuItem mi = i as ToolStripMenuItem; if (mi != null && mi.Tag != null) SetOn(mi, (int)mi.Tag == loops); }
+        SetOn(miTopMost, TopMost);
+        SetOn(miHide, hideWhilePlaying);
+        SetOn(miSimplify, simplifyMoves);
 
         if (recording)
         {
