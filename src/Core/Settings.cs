@@ -32,7 +32,7 @@ class Settings
                 if (eq <= 0) continue;
                 string k = line.Substring(0, eq).Trim().ToLowerInvariant(), v = line.Substring(eq + 1).Trim();
                 double d; int n;
-                if (k == "speed" && double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out d)) s.Speed = d;
+                if (k == "speed" && double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out d) && d >= 0 && d <= 100) s.Speed = d;
                 else if (k == "looppausems" && int.TryParse(v, out n) && n >= 0) s.LoopPauseMs = n;
                 else if (k == "topmost") s.TopMost = v == "1";
                 else if (k == "hidewhileplaying") s.HideWhilePlaying = v == "1";

@@ -14,7 +14,7 @@ Windows may say "Windows protected your PC" because the file isn't code-signed. 
 ## Features
 | Feature | Status |
 |---|---|
-| Play a macro, with speed (0.25x–10x or max) and looping (exact count or forever) | ✅ done |
+| Play a macro, with speed (presets, any custom value 0.01x–100x, or max) and looping (exact count or forever) | ✅ done |
 | Hold **F10** to stop | ✅ done |
 | Plain-text `.mak` macro files you can edit in Notepad | ✅ done |
 | Record mouse and keyboard (F8) | ✅ done |

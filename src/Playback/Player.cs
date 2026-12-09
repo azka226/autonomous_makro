@@ -22,6 +22,32 @@ class Player
 
     public void Stop() { stopping = true; }
 
+    public const double MinSpeed = 0.01, MaxSpeed = 100;
+
+    // Reads a speed typed by the user: "1.5", "1,5", "1.5x", "2X"; "max" or "0" = no waits.
+    // Returns false (and speed = 0) if it is not a number in MinSpeed..MaxSpeed.
+    public static bool TryParseSpeed(string text, out double speed)
+    {
+        speed = 0;
+        if (text == null) return false;
+        string t = text.Trim().ToLowerInvariant();
+        if (t == "max") return true;                                     // check before removing the "x" below
+        if (t.EndsWith("x")) t = t.Substring(0, t.Length - 1).Trim();    // "1.5x" -> "1.5"
+        if (t == "0") return true;
+        t = t.Replace(',', '.');   // accept a comma as decimal separator (e.g. Indonesian keyboards)
+        double v;
+        if (!double.TryParse(t, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v)) return false;
+        if (v < MinSpeed || v > MaxSpeed || double.IsNaN(v)) return false;
+        speed = v;
+        return true;
+    }
+
+    // "1.5x", "0.25x", "Max" (always with a dot, whatever the Windows language).
+    public static string FormatSpeed(double speed)
+    {
+        return speed <= 0 ? "Max" : speed.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "x";
+    }
+
     // How long a recorded wait lasts at the given speed.
     public static int ScaledWait(int ms, double speed)
     {

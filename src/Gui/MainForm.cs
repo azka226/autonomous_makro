@@ -31,7 +31,7 @@ class MainForm : Form
     ToolStrip bar;
     ToolStripButton btnOpen, btnSave, btnRec, btnPlay, btnEdit;
     ToolStripDropDownButton btnSpeed, btnLoop, btnPrefs;
-    ToolStripMenuItem miTopMost, miHide, miSimplify;
+    ToolStripMenuItem miTopMost, miHide, miSimplify, miCustomSpeed;
     Label status;
     Bitmap icoPlay, icoStop, icoRec;
 
@@ -76,6 +76,9 @@ class MainForm : Form
         btnSpeed = MenuButton("speed", "Choose the playback speed");
         foreach (double s in new double[] { 0.25, 0.5, 1, 2, 5, 10, 0 })
             AddItem(btnSpeed, SpeedText(s), s, (v) => { speed = (double)v; });
+        btnSpeed.DropDownItems.Add(new ToolStripSeparator());
+        miCustomSpeed = new ToolStripMenuItem("Custom speed...", null, (s, e) => AskSpeed());
+        btnSpeed.DropDownItems.Add(miCustomSpeed);
 
         btnLoop = MenuButton("loop", "Play once, an exact number of times, or forever");
         foreach (int n in new int[] { 1, 2, 5, 10, 0 })
@@ -328,7 +331,23 @@ class MainForm : Form
         settings.Save();
     }
 
-    static string SpeedText(double s) { return s <= 0 ? "Max" : s + "x"; }
+    static string SpeedText(double s) { return Player.FormatSpeed(s); }
+
+    void AskSpeed()
+    {
+        string s = Microsoft.VisualBasic.Interaction.InputBox(
+            "Playback speed (e.g. 1.5 = one and a half times faster, 0.3 = slower, max = no waits).\n" +
+            "Allowed: " + Player.MinSpeed + " to " + Player.MaxSpeed + ".", AppName, SpeedText(speed));
+        if (s.Length == 0) return;   // cancelled
+        double v;
+        if (!Player.TryParseSpeed(s, out v))
+        {
+            MessageBox.Show(this, "'" + s + "' is not a valid speed. Type a number from 0.01 to 100, e.g. 1.5, or max.", AppName);
+            return;
+        }
+        speed = v;
+        SettingsChanged();
+    }
 
     string FileName() { return filePath == null ? "(new macro)" : Path.GetFileName(filePath); }
 
@@ -361,7 +380,16 @@ class MainForm : Form
         miSimplify.Checked = simplifyMoves;
         btnSpeed.Text = "Speed\n" + SpeedText(speed);
         btnLoop.Text = "Loop\n×" + loopText;
-        foreach (ToolStripItem i in btnSpeed.DropDownItems) { ToolStripMenuItem mi = i as ToolStripMenuItem; if (mi != null) mi.Checked = (double)mi.Tag == speed; }
+        bool preset = false;
+        foreach (ToolStripItem i in btnSpeed.DropDownItems)
+        {
+            ToolStripMenuItem mi = i as ToolStripMenuItem;
+            if (mi == null || mi.Tag == null) continue;   // the "Custom speed..." item has no preset value
+            mi.Checked = (double)mi.Tag == speed;
+            if (mi.Checked) preset = true;
+        }
+        miCustomSpeed.Checked = !preset;
+        miCustomSpeed.Text = preset ? "Custom speed..." : "Custom speed... (" + SpeedText(speed) + ")";
         foreach (ToolStripItem i in btnLoop.DropDownItems) { ToolStripMenuItem mi = i as ToolStripMenuItem; if (mi != null && mi.Tag != null) mi.Checked = (int)mi.Tag == loops; }
         miTopMost.Checked = TopMost;
         miHide.Checked = hideWhilePlaying;

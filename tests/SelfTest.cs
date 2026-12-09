@@ -100,6 +100,23 @@ static class SelfTest
         Check(Player.ScaledWait(1000, 0) == 0, "max speed = no wait");
         Check(Player.ScaledWait(5, 10) == 1, "rounding");
 
+        // 5b. Custom speed typed by the user
+        string[] goodSpeeds = { "1.5", "1,5", "1.5x", " 2X ", "0.3", "0.01", "100", "max", "MAX", "0", "3" };
+        double[] goodValues = { 1.5, 1.5, 1.5, 2, 0.3, 0.01, 100, 0, 0, 0, 3 };
+        for (int i = 0; i < goodSpeeds.Length; i++)
+        {
+            double v;
+            Check(Player.TryParseSpeed(goodSpeeds[i], out v) && v == goodValues[i], "speed '" + goodSpeeds[i] + "' -> " + goodValues[i] + " (got " + v + ")");
+        }
+        foreach (string bad in new string[] { "", "abc", "-1", "0.001", "101", "1.5.2", "x", "NaN", null })
+        {
+            double v;
+            Check(!Player.TryParseSpeed(bad, out v), "speed '" + bad + "' must be rejected");
+        }
+        Check(Player.FormatSpeed(1.5) == "1.5x" && Player.FormatSpeed(0.25) == "0.25x" && Player.FormatSpeed(2) == "2x"
+              && Player.FormatSpeed(0) == "Max" && Player.FormatSpeed(1.0 / 3) == "0.33x", "speed labels");
+        Check(Player.ScaledWait(1000, 1.5) == 667, "1.5x wait");
+
         // 6. Real playback timing + loop count (wait-only macro, sends no input)
         Macro w = MakFile.Parse("wait 400");
         TimePlay(w, 1, 1, 400);
