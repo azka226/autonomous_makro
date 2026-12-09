@@ -1,0 +1,65 @@
+# How to use Autonomous Makro
+
+> Some of this guide describes features still being built. These are marked **(coming)**.
+
+## 1. Get the program
+- **Easiest (coming):** download `Makro.exe` from the GitHub **Releases** page. It's a single file. Put it anywhere and double-click it; there's nothing to install.
+- **Build it yourself:** double-click `build.cmd`. The program appears at `output\Makro.exe`.
+
+## 2. Record a macro (coming)
+1. Start `Makro.exe`. A small window opens, and it stays on top of other windows.
+2. Press **F8**, or click **Rec**. Now do what you want to repeat: move, click, type.
+3. Press **F8** again to stop recording.
+4. Click **Save** and choose a name, for example `daily_report.mak`.
+
+## 3. Play a macro
+**With the window (coming):** click **Open**, then choose the speed and the loop mode, then press **F9** or click **Play**.
+
+**From the command line (works now):**
+```
+Makro.exe play <file.mak> [speed] [loops]
+```
+| Example | Meaning |
+|---|---|
+| `Makro.exe play test.mak` | play once, at normal speed |
+| `Makro.exe play test.mak 2` | twice as fast |
+| `Makro.exe play test.mak 0.5 3` | half speed, 3 times |
+| `Makro.exe play test.mak 1 0` | loop forever (until F10) |
+| `Makro.exe play test.mak 0` | max speed (no waits) |
+
+Exit codes: `0` = finished, `1` = stopped with F10, `2` = error (a message box shows the reason).
+
+**Stop at any time: hold F10.**
+
+## 4. Speed and looping
+- **Speed** changes only the `wait` steps. Mouse moves and clicks still happen in the same order.
+- If the target app can't keep up at high speed, use 1x or add `wait` steps.
+- **Loop:** use an exact number (e.g. 5) and it stops by itself, or 0 to repeat forever until F10.
+
+## 5. Edit a macro
+A `.mak` file is plain text, so you can open it in Notepad. Each line is one step:
+
+| Line | What it does |
+|---|---|
+| `wait 500` | pause 500 milliseconds (½ second) |
+| `move 800 400` | move the mouse to x=800, y=400 (pixels from the top-left of the screen) |
+| `click left press` | click the left button (`down` = hold, `up` = release, `press` = both) |
+| `click right press` | right-click (`middle` also works) |
+| `scroll 0 -3` | scroll down 3 notches (positive = up) |
+| `key press enter` | press and release a key |
+| `key down ctrl` … `key up ctrl` | hold a key while other steps run (e.g. Ctrl+C) |
+| `type Hello world` | type text |
+| `# anything` | a comment, which is ignored |
+
+Key names include letters `a`–`z`, digits `0`–`9`, `f1`–`f24`, `enter`, `esc`, `tab`, `space`, `backspace`, `del`,
+`ctrl`, `shift`, `alt`, `win`, `left`, `right`, `up`, `down`, `home`, `end`, `pageup`, `pagedown`.
+
+If a line is wrong, the program refuses to play the file and tells you the line number, e.g. `Line 4: unknown command 'jump'`.
+
+A step editor inside the program is **(coming)**.
+
+## 6. Tips and limits
+- **Replay at the same screen resolution and Windows scaling** that you recorded with, otherwise clicks land in the wrong place.
+- Apps that run **as Administrator** can only be controlled if Makro.exe also runs as Administrator.
+- **Don't type passwords while recording.** Everything is saved as plain text.
+- Some antivirus programs are suspicious of tools that send keyboard and mouse input. That's normal for this kind of tool.

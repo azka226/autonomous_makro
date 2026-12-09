@@ -1,39 +1,51 @@
-# template — starter Claude rules for a new project
+# Autonomous Makro
 
-Copy everything in this folder (including the hidden `.claude/` and `.gitignore`)
-into a new project folder, then fill in the `<placeholders>` in `CLAUDE.md`.
+A tiny macro recorder for Windows, in the spirit of TinyTask: record your mouse and keyboard, then replay them.
+It's one portable `.exe` (currently about 10 KB) with no install and no dependencies. It runs on any Windows 10/11.
 
-```powershell
-# <new_project> must NOT exist yet — this creates it as a copy of template
-Copy-Item -Recurse D:\004_claude_project\template D:\004_claude_project\<new_project>
-Remove-Item D:\004_claude_project\<new_project>\README.md   # optional
+> **Status: work in progress.** Playback works. Recording and the buttons in the window are not built yet.
+> See [doc/PLAN.md](doc/PLAN.md) for the roadmap.
+
+## Features
+| Feature | Status |
+|---|---|
+| Play a macro, with speed (0.25x–10x or max) and looping (exact count or forever) | ✅ done (command line) |
+| Hold **F10** to stop | ✅ done |
+| Plain-text `.mak` macro files you can edit in Notepad | ✅ done |
+| Record mouse and keyboard (F8) | ⏳ step 4 |
+| Window with Record / Play / Stop / Open / Save / Speed / Loop | ⏳ step 5 |
+| Step editor window | ⏳ step 6 |
+
+## Quick start
+1. Build. It uses the C# compiler that ships with Windows, so there's nothing to install:
+   ```
+   build.cmd
+   ```
+   This creates `output\Makro.exe` and `output\SelfTest.exe`.
+2. Run the tests: `output\SelfTest.exe`. It prints `passed N, failed 0`.
+3. Play a macro: `output\Makro.exe play tests\notepad_demo.mak`
+
+For more, see [doc/USAGE.md](doc/USAGE.md).
+
+## Macro file example (`.mak`)
+```
+# Autonomous Makro v1
+wait 250
+move 812 440
+click left press
+key down ctrl
+key press c
+key up ctrl
+type Hello world
 ```
 
-## What's inside
-| File | What it does |
-|---|---|
-| `CLAUDE.md` | Project skeleton: purpose, venv, structure, commands. Fill in. |
-| `.claude/rules/safety-rules.md` | What Claude must NOT do: recursive deletes, git rewrites, remote scripts, secrets, system changes, overwriting inputs. Auto-loaded. |
-| `.claude/rules/project-governance-rules.md` | Never guess, small verified steps, report faithfully. Add project-specific items at the bottom. Auto-loaded. |
-| `.claude/settings.json` | Mechanical guard rails: `deny` (destructive/secret), `ask` (commit, rm, curl, pip install), `allow` (read-only git). Bypass-permissions mode disabled. |
-| `.gitignore` | Keeps `settings.local.json`, secrets, `.venv`, `output/` out of git. |
+## Project layout
+```
+src/      C# source (one job per file)
+tests/    SelfTest.cs + sample macros
+doc/      plan and user guide
+build.cmd one-command build → output\
+```
 
-## Deliberately NOT included
-The "workspace boundary" rule (only read/write inside the project folder) is
-left out on purpose — it was annoying in practice. So the template has **no**:
-- `workspace-boundary-rules.md`,
-- `guard_paths.py` PreToolUse hook,
-- `"blockReadsOutsideWorkingDirectories": true`,
-- `sandbox` setting (it also restricts writes to the project folder).
-
-If a project needs it back, copy those from `scraping_web/.claude/` or
-`summary_per_cid/.claude/rules/`.
-
-## Notes
-- Deny rules are pattern matching on command text, not a sandbox — the
-  `safety-rules.md` file is the real rule; settings are the guard rail.
-- Personal tweaks go in `.claude/settings.local.json` (gitignored), not in
-  `settings.json`.
-- Sources from all projects merged here: `convert_to_md`, `copas_cmg_isian_ke_original`,
-  `reformat_to_per_dt`, `scraping_web`, `cmg_r8r9_validator`, `summary_per_cid`
-  (2026-11-17).
+## License
+[MIT](LICENSE)
