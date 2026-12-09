@@ -21,6 +21,7 @@ class MainForm : Form
     int loops = 1;            // 0 = forever
     int loopPauseMs = 0;
     bool hideWhilePlaying;
+    Settings settings;        // Makro.ini
 
     // running state
     Player player;            // not null while playing
@@ -39,8 +40,10 @@ class MainForm : Form
         Text = AppName;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
-        TopMost = true;
         KeyPreview = true;
+        settings = Settings.Load();
+        speed = settings.Speed; loops = settings.Loops; loopPauseMs = settings.LoopPauseMs;
+        hideWhilePlaying = settings.HideWhilePlaying; TopMost = settings.TopMost;
 
         int icon;
         using (Graphics g = CreateGraphics()) icon = (int)(32 * g.DpiX / 96);
@@ -73,8 +76,8 @@ class MainForm : Form
 
         btnPrefs = MenuButton("prefs", "Preferences and help");
         btnPrefs.Text = "Prefs\n ";
-        miTopMost = new ToolStripMenuItem("Always on top", null, (s, e) => { TopMost = !TopMost; UpdateUi(); });
-        miHide = new ToolStripMenuItem("Hide window while playing", null, (s, e) => { hideWhilePlaying = !hideWhilePlaying; UpdateUi(); });
+        miTopMost = new ToolStripMenuItem("Always on top", null, (s, e) => { TopMost = !TopMost; SettingsChanged(); });
+        miHide = new ToolStripMenuItem("Hide window while playing", null, (s, e) => { hideWhilePlaying = !hideWhilePlaying; SettingsChanged(); });
         btnPrefs.DropDownItems.Add(miTopMost);
         btnPrefs.DropDownItems.Add(miHide);
         btnPrefs.DropDownItems.Add(new ToolStripSeparator());
@@ -128,7 +131,7 @@ class MainForm : Form
     {
         ToolStripMenuItem mi = new ToolStripMenuItem(text);
         mi.Tag = value;
-        mi.Click += (s, e) => { set(value); UpdateUi(); };
+        mi.Click += (s, e) => { set(value); SettingsChanged(); };
         menu.DropDownItems.Add(mi);
     }
 
@@ -139,6 +142,7 @@ class MainForm : Form
         using (OpenFileDialog d = new OpenFileDialog())
         {
             d.Filter = "Macro files (*.mak)|*.mak|All files (*.*)|*.*";
+            if (Directory.Exists(settings.LastFolder)) d.InitialDirectory = settings.LastFolder;
             if (d.ShowDialog(this) == DialogResult.OK) LoadFile(d.FileName);
         }
     }
@@ -150,6 +154,7 @@ class MainForm : Form
             d.Filter = "Macro files (*.mak)|*.mak";
             d.FileName = filePath != null ? Path.GetFileName(filePath) : "macro.mak";
             if (filePath != null) d.InitialDirectory = Path.GetDirectoryName(filePath);
+            else if (Directory.Exists(settings.LastFolder)) d.InitialDirectory = settings.LastFolder;
             if (d.ShowDialog(this) != DialogResult.OK) return false;
             try
             {
@@ -157,6 +162,7 @@ class MainForm : Form
                 filePath = d.FileName;
                 dirty = false;
                 message = "Saved";
+                RememberFolder(filePath);
             }
             catch (Exception e) { MessageBox.Show(this, e.Message, "Could not save"); return false; }
         }
@@ -228,6 +234,7 @@ class MainForm : Form
         {
             macro = MakFile.Load(path);
             filePath = path;
+            RememberFolder(path);
             dirty = false;
             message = "Loaded";
             Rectangle scr = Screen.PrimaryScreen.Bounds;
@@ -251,13 +258,13 @@ class MainForm : Form
     void AskLoops()
     {
         int n = AskNumber("How many times to play? (0 = forever)", loops);
-        if (n >= 0) { loops = n; UpdateUi(); }
+        if (n >= 0) { loops = n; SettingsChanged(); }
     }
 
     void AskPause()
     {
         int n = AskNumber("Pause between loops, in milliseconds (1000 = 1 second):", loopPauseMs);
-        if (n >= 0) { loopPauseMs = n; UpdateUi(); }
+        if (n >= 0) { loopPauseMs = n; SettingsChanged(); }
     }
 
     // Returns -1 if cancelled or not a valid number.
@@ -279,6 +286,23 @@ class MainForm : Form
             "Ctrl+O  Open     Ctrl+S  Save     Ctrl+E  Edit\n\n" +
             "Macro files (.mak) are plain text: see doc/USAGE.md.",
             AppName + ": help");
+    }
+
+    // Writes Makro.ini right away, so a crash or power loss doesn't lose the change.
+    void SettingsChanged()
+    {
+        settings.Speed = speed; settings.Loops = loops; settings.LoopPauseMs = loopPauseMs;
+        settings.TopMost = TopMost; settings.HideWhilePlaying = hideWhilePlaying;
+        settings.Save();
+        UpdateUi();
+    }
+
+    void RememberFolder(string file)
+    {
+        string dir = Path.GetDirectoryName(Path.GetFullPath(file));
+        if (dir == settings.LastFolder) return;
+        settings.LastFolder = dir;
+        settings.Save();
     }
 
     static string SpeedText(double s) { return s <= 0 ? "Max" : s + "x"; }

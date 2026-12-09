@@ -58,7 +58,13 @@ If a line is wrong, the program refuses to play the file and tells you the line 
 
 A step editor inside the program is **(coming)**.
 
-## 6. Tips and limits
+## 6. Settings file (`Makro.ini`)
+- Speed, loop, pause between loops, always-on-top, hide-while-playing and the last-used folder are remembered between runs.
+- They're saved in `Makro.ini` **next to `Makro.exe`** (e.g. `output\Makro.ini`). If that folder is read-only, they go to `%APPDATA%\AutonomousMakro\Makro.ini` instead.
+- The file is created the first time you change a setting or open/save a macro.
+- It's plain text, so you can edit it in Notepad. To reset everything, delete it.
+
+## 7. Tips and limits
 - **Replay at the same screen resolution and Windows scaling** that you recorded with, otherwise clicks land in the wrong place.
 - Apps that run **as Administrator** can only be controlled if Makro.exe also runs as Administrator.
 - **Don't type passwords while recording.** Everything is saved as plain text.
