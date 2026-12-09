@@ -23,15 +23,33 @@ Windows may say "Windows protected your PC" because the file isn't code-signed. 
 | Position helpers (live mouse x,y · show · go there · pick) and line-by-line debugger (F11 / F12 / F7) | ✅ done |
 
 ## Build it yourself
-1. Build. It uses the C# compiler that ships with Windows, so there's nothing to install:
-   ```
-   build.cmd
-   ```
-   This creates `output\Makro.exe` and `output\SelfTest.exe`.
-2. Run the tests: `output\SelfTest.exe`. It prints `passed N, failed 0`.
-3. Play a macro: `output\Makro.exe play tests\notepad_demo.mak`
 
-For more, see [doc/USAGE.md](doc/USAGE.md).
+### What you need
+| Need | Details |
+|---|---|
+| **Windows 10 or 11** | The program uses Windows-only functions (keyboard and mouse hooks, SendInput). |
+| **.NET Framework 4.x** | **Already part of Windows 10/11.** The build uses its built-in C# compiler at `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe`. |
+| Git (optional) | Only to clone the repository; downloading the ZIP from GitHub works too. |
+
+**That's all.** No Visual Studio, no .NET SDK, no NuGet packages, no Python. The project has **no external libraries**, so there's no `requirements.txt` / `packages.config` equivalent. Everything comes from .NET Framework assemblies that ship with Windows (`System.Windows.Forms`, `System.Drawing`, `Microsoft.VisualBasic` for the input box).
+
+### Steps
+1. Get the code: `git clone https://github.com/azka226/autonomous_makro.git` (or download the ZIP).
+2. Build: double-click `build.cmd`, or run it in a terminal. This creates `output\Makro.exe` and `output\SelfTest.exe`.
+3. Test: run `output\SelfTest.exe`. It prints `passed N, failed 0` (exit code 0 = all good).
+4. Try it: `output\Makro.exe`, or play a macro without the window: `output\Makro.exe play tests\notepad_demo.mak`
+
+Close Makro before rebuilding; Windows can't overwrite an `.exe` that is running.
+
+### Notes for developers
+- **Language level: C# 5 only.** The built-in compiler is old: no `$"..."` strings, no `?.`, no `=>` method bodies (lambdas like `x => x + 1` are fine).
+- **Any editor works.** VS Code, Notepad++ or Visual Studio are all fine; nothing in the repository depends on an IDE.
+- **How the code is organised and its dependency rules:** [src/README.md](src/README.md). In short, `Core/` has no UI and no input; `Recording/` and `Playback/` use only `Core/`; `Gui/` uses everything.
+- **Tests:** `tests/SelfTest.cs` is a plain console program (no test framework). Add a `Check(condition, "description")` line for each new rule. Tests never send real keyboard or mouse input.
+- **Plans and design decisions:** [doc/](doc) (`PLAN.md`, `GUI_PLAN.md`, `DEBUG_PLAN.md`, `LINUX_PLAN.md`).
+- First runs of a freshly built `.exe` can be slow, because antivirus software scans new files.
+
+For using the program, see [doc/USAGE.md](doc/USAGE.md).
 
 ## Macro file example (`.mak`)
 ```
@@ -47,11 +65,14 @@ type Hello world
 
 ## Project layout
 ```
-src/      C# source (one job per file)
+src/      C# source: Core/ Recording/ Playback/ Gui/ + Program.cs (one job per file)
 tests/    SelfTest.cs + sample macros
-doc/      plan and user guide
+doc/      plans and the user guide
 build.cmd one-command build → output\
 ```
+
+## How this project was made
+This project was **built with AI**: the code, tests and documentation were written by an AI coding assistant (Claude, by Anthropic). **A human supervised the work**, choosing the features and design, deciding each step, testing the program in real use, and approving every commit and release.
 
 ## License
 [MIT](LICENSE)

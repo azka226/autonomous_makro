@@ -32,7 +32,7 @@ New .exe files start slowly the first time (antivirus scan): run builds/tests in
 - Buttons must always show state: Rec/Play turn into Stop; status line red = recording, green = playing.
 - Commits use the GitHub noreply email (repo-local git config); repo is public, MIT.
 - Debugger keys (editor only): F11 step, F12 run to breakpoint, F7 breakpoint, F10 pause/stop. F12 is caught by a keyboard hook (Windows reserves it as a hotkey).
-- Keep the GitHub release at v1.0.0 (replace the asset + move the tag) unless the user asks for a new version.
+- Releases: v1.0.0 (first, incl. custom speed), v1.1.0 (position helpers + debugger). New features get a new version only when the user asks.
 
 ## Conventions
 - Verify every change with tests or a real sample run, not only by reading code.
