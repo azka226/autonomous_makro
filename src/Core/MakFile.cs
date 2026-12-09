@@ -51,6 +51,14 @@ static class MakFile
         if (wh.Length == 2 && int.TryParse(wh[0], out w) && int.TryParse(wh[1], out h)) { m.ScreenW = w; m.ScreenH = h; }
     }
 
+    // One step from one line (used by the editor). Throws FormatException with the reason.
+    public static Step ParseStep(string line)
+    {
+        if (line == null || line.Trim().Length == 0 || line.Trim().StartsWith("#"))
+            throw new FormatException("type a step, e.g. wait 500");
+        return ParseLine(line.TrimStart());
+    }
+
     static Step ParseLine(string line)
     {
         string[] p = line.Trim().Split(new char[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);

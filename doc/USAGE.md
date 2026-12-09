@@ -56,7 +56,7 @@ Key names include letters `a`–`z`, digits `0`–`9`, `f1`–`f24`, `enter`, `e
 
 If a line is wrong, the program refuses to play the file and tells you the line number, e.g. `Line 4: unknown command 'jump'`.
 
-A step editor inside the program is **(coming)**.
+**In the program:** click **Edit** (Ctrl+E). Select a step, change its text in the box below, and press **Enter**. You can also **Insert after**, **Delete** (Del key), **Move up** or **Move down**; several steps can be selected with Ctrl or Shift. **OK** keeps the changes (then click **Save**), **Cancel** throws them away. **Open in Notepad** edits the saved file as text instead.
 
 ## 6. Settings file (`Makro.ini`)
 - Defaults: speed 1x, loop **once**, no pause, always on top, simplify mouse moves on.

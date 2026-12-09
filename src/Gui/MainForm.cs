@@ -71,7 +71,7 @@ class MainForm : Form
         btnSave = Button("save", "Save\nCtrl+S", "Save the macro as a .mak file", () => OnSave());
         btnRec = Button("rec", "Rec\nF8", "Record mouse and keyboard (F8). Press F8 or F10 to stop.", () => OnRec(true));
         btnPlay = Button("play", "Play\nF9", "Play the macro (F9). Press F9 or F10 to stop.", OnPlay);
-        btnEdit = Button("edit", "Edit\nCtrl+E", "Edit the steps in Notepad; the macro reloads when Notepad closes", OnEdit);
+        btnEdit = Button("edit", "Edit\nCtrl+E", "Edit the steps: change, insert, delete or reorder them", OnEdit);
 
         btnSpeed = MenuButton("speed", "Choose the playback speed");
         foreach (double s in new double[] { 0.25, 0.5, 1, 2, 5, 10, 0 })
@@ -211,14 +211,26 @@ class MainForm : Form
         t.Start();
     }
 
+    // Opens the step editor. Its "Open in Notepad" button switches to editing the saved file as text.
     void OnEdit()
     {
-        if (filePath == null || dirty)
+        bool canUseNotepad = filePath != null && !dirty;
+        using (EditorForm ed = new EditorForm(macro.Steps, FileName(), canUseNotepad))
         {
-            message = "Save the macro first; Edit opens the saved file in Notepad";
-            UpdateUi();
-            return;
+            DialogResult r = ed.ShowDialog(this);
+            if (r == DialogResult.OK && ed.Changed)
+            {
+                macro.Steps = ed.Steps;
+                dirty = true;
+                message = "Edited: click Save to keep it";
+                UpdateUi();
+            }
+            else if (r == DialogResult.Retry && ed.WantsNotepad) EditInNotepad();
         }
+    }
+
+    void EditInNotepad()
+    {
         Process np = Process.Start("notepad.exe", "\"" + filePath + "\"");
         message = "Editing in Notepad: save and close Notepad to reload";
         UpdateUi();

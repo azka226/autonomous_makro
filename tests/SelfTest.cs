@@ -153,6 +153,15 @@ static class SelfTest
         b.Move(4, 2, 2);              // pending, then stopped by hotkey: kept
         Expect(b.Finish(false), "move 1 1|wait 4|move 2 2", "pending move kept when stopped by hotkey");
 
+        // 9b. Single-line parsing used by the step editor
+        Check(MakFile.ParseStep("  wait 250").ToString() == "wait 250", "ParseStep ok");
+        Check(MakFile.ParseStep("type  two  spaces").ToString() == "type  two  spaces", "ParseStep keeps type text");
+        foreach (string bad in new string[] { "", "   ", "# comment", "jump 1", "wait", "click left hold" })
+        {
+            try { MakFile.ParseStep(bad); Check(false, "ParseStep should reject '" + bad + "'"); }
+            catch (FormatException) { Check(true, ""); }
+        }
+
         // 9. A recording saves and loads back unchanged
         Macro rec = new Macro();
         b = new RecordBuilder(0);
