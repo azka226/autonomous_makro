@@ -1,4 +1,4 @@
-// Read and write .mak macro files (plain text, one step per line). Format: see doc/PLAN.md section 3.
+// Read and write .mak macro files (plain text, one step per line). Format: see doc/plan/PLAN.md section 3.
 using System;
 using System.Collections.Generic;
 using System.IO;

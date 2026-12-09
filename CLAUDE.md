@@ -2,7 +2,7 @@
 
 ## Purpose
 TinyTask-like macro recorder: record / play / save / load / edit macros, speed, loop (exact count or forever).
-Full plan and decisions: `doc/PLAN.md` — read it first.
+Full plan and decisions: `doc/plan/PLAN.md` — read it first.
 
 ## Tech stack
 - C# 5 WinForms, .NET Framework 4.8 (built into Windows). Goal: one exe < 100 KB, no dependencies.
@@ -12,7 +12,8 @@ Full plan and decisions: `doc/PLAN.md` — read it first.
 
 ## Structure
 ```
-doc/             PLAN.md, GUI_PLAN.md, USAGE.md (user guide; keep in sync with features)
+doc/plan/        PLAN, GUI_PLAN, DEBUG_PLAN, LINUX_PLAN (design + decisions)
+doc/guide/       USAGE.md, EDITOR_GUIDE.md (user guides; keep in sync with features)
 output/          build results + Makro.ini (gitignored)
 src/             Core/ Recording/ Playback/ Gui/ + Program.cs (see src/README.md for dependency rules)
 tests/           SelfTest.cs (console test, no framework) + sample .mak files

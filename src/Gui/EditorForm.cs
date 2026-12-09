@@ -53,7 +53,7 @@ partial class EditorForm : Form   // debug mode lives in EditorForm.Debug.cs
         side.Controls.Add(Btn("Move up", () => MoveSteps(-1)));
         side.Controls.Add(Btn("Move down", () => MoveSteps(+1)));
 
-        // Position helpers: make "move x y" numbers understandable (doc/DEBUG_PLAN.md, part B)
+        // Position helpers: make "move x y" numbers understandable (doc/plan/DEBUG_PLAN.md, part B)
         mouseLbl = new Label();
         mouseLbl.AutoSize = true;
         mouseLbl.Margin = new Padding(3, S(12), 3, S(3));

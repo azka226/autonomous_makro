@@ -46,10 +46,10 @@ Close Makro before rebuilding; Windows can't overwrite an `.exe` that is running
 - **Any editor works.** VS Code, Notepad++ or Visual Studio are all fine; nothing in the repository depends on an IDE.
 - **How the code is organised and its dependency rules:** [src/README.md](src/README.md). In short, `Core/` has no UI and no input; `Recording/` and `Playback/` use only `Core/`; `Gui/` uses everything.
 - **Tests:** `tests/SelfTest.cs` is a plain console program (no test framework). Add a `Check(condition, "description")` line for each new rule. Tests never send real keyboard or mouse input.
-- **Plans and design decisions:** [doc/](doc) (`PLAN.md`, `GUI_PLAN.md`, `DEBUG_PLAN.md`, `LINUX_PLAN.md`).
+- **Plans and design decisions:** [doc/plan/](doc/plan) (`PLAN.md`, `GUI_PLAN.md`, `DEBUG_PLAN.md`, `LINUX_PLAN.md`).
 - First runs of a freshly built `.exe` can be slow, because antivirus software scans new files.
 
-For using the program, see [doc/USAGE.md](doc/USAGE.md).
+For using the program, see [doc/guide/USAGE.md](doc/guide/USAGE.md). For the editor and debugger, see [doc/guide/EDITOR_GUIDE.md](doc/guide/EDITOR_GUIDE.md).
 
 ## Macro file example (`.mak`)
 ```
@@ -67,7 +67,7 @@ type Hello world
 ```
 src/      C# source: Core/ Recording/ Playback/ Gui/ + Program.cs (one job per file)
 tests/    SelfTest.cs + sample macros
-doc/      plans and the user guide
+doc/      plan/ (design, decisions) and guide/ (how to use)
 build.cmd one-command build → output\
 ```
 

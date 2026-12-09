@@ -104,7 +104,7 @@ src/
 tests/
   SelfTest.cs    small console test: .mak round-trip, bad lines, speed math (no test framework → stays light)
 build.cmd        one command: compiles src\ → output\Makro.exe, and tests\ → output\SelfTest.exe
-doc/PLAN.md      this file
+doc/plan/PLAN.md this file
 ```
 
 Rule: the forms contain no recording or playback logic, and Recorder/Player contain no UI code.
@@ -118,7 +118,7 @@ Rule: the forms contain no recording or playback logic, and Recorder/Player cont
 5. **Main window**: buttons, hotkeys, speed, loop mode.
 6. **Editor window**: edit, insert, delete, and move steps up or down, plus "Open in Notepad".
 7. **Final build + release** (done 2026-12-10, v1.0.0): measure the `.exe` size and RAM use and report them. Publish `Makro.exe` as a GitHub Release (one file to download, like TinyTask), but only when asked.
-8. **Short user guide** in `doc/USAGE.md`.
+8. **Short user guide** in `doc/guide/USAGE.md`.
 9. **Modular clean-up (after everything works)**: split `src/` into folders by job, with no behaviour change, then re-run all tests:
    `src/Core/` (Steps, MakFile, Settings), `src/Recording/` (Recorder), `src/Playback/` (Player),
    `src/Gui/` (MainForm, EditorForm, Icons, Hotkeys), `src/Program.cs` (entry point). Also update `build.cmd`, this plan and `CLAUDE.md`.

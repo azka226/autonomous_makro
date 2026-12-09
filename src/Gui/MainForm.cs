@@ -1,4 +1,4 @@
-// Main window: one row of big icon buttons (see doc/GUI_PLAN.md) + a status line showing the current .mak file.
+// Main window: one row of big icon buttons (see doc/plan/GUI_PLAN.md) + a status line showing the current .mak file.
 // No recording/playback logic here: it only calls Player (and Recorder, step 4).
 using System;
 using System.Diagnostics;
@@ -309,7 +309,7 @@ class MainForm : Form
             "F9   Play / stop playing\n" +
             "F10  Stop anything (hold it if the window is hidden)\n\n" +
             "Ctrl+O  Open     Ctrl+S  Save     Ctrl+E  Edit\n\n" +
-            "Macro files (.mak) are plain text: see doc/USAGE.md.",
+            "Macro files (.mak) are plain text: see doc/guide/USAGE.md and doc/guide/EDITOR_GUIDE.md.",
             AppName + ": help");
     }
 

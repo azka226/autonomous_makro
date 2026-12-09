@@ -1,4 +1,4 @@
-// Step editor, part 2: debug mode (doc/DEBUG_PLAN.md, part A).
+// Step editor, part 2: debug mode (doc/plan/DEBUG_PLAN.md, part A).
 //   F11 step one line · F12 run to the next breakpoint · F7 breakpoint on/off · F10 pause / stop debugging.
 // The next line to run is shown yellow with ➜, breakpoints with a red ●. Lines can be edited while paused.
 using System;

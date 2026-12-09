@@ -58,6 +58,8 @@ If a line is wrong, the program refuses to play the file and tells you the line 
 
 **In the program:** click **Edit** (Ctrl+E). Select a step, change its text in the box below, and press **Enter**. You can also **Insert after**, **Delete** (Del key), **Move up** or **Move down**; several steps can be selected with Ctrl or Shift. **OK** keeps the changes (then click **Save**), **Cancel** throws them away. **Open in Notepad** edits the saved file as text instead.
 
+> Step-by-step walkthroughs for the editor and debugger: **[EDITOR_GUIDE.md](EDITOR_GUIDE.md)**.
+
 **Understanding the numbers in `move x y`** (in the editor):
 - **Mouse: x, y** shows where the pointer is right now. Point at something to read its numbers.
 - **Show on screen** flashes a red crosshair where the selected line acts. A click line uses the `move` above it.
