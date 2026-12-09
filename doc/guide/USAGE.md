@@ -85,7 +85,7 @@ If a line is wrong, the program refuses to play the file and tells you the line 
 - Defaults: speed 1x, loop **once**, no pause, always on top, simplify mouse moves on.
 - **Loop always starts at "Once" every time you open Makro.exe**, for safety. It is never saved, so a forgotten "Forever" can't surprise you.
 - Changing speed, pause or a preference applies **to this session only**. To keep your choices as the new defaults, pick **Prefs → Save settings as default**.
-- The last-used folder is remembered automatically.
+- The last-used folder is remembered automatically: Open and Save start in the folder you last opened or saved in. The first time (or if that folder was deleted) they start on the **Desktop**.
 - Settings are saved in `Makro.ini` **next to `Makro.exe`** (e.g. `output\Makro.ini`). If that folder is read-only, they go to `%APPDATA%\AutonomousMakro\Makro.ini` instead.
 - It's plain text, so you can edit it in Notepad. To reset everything, delete it.
 

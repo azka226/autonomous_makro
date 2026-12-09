@@ -160,7 +160,7 @@ class MainForm : Form
         using (OpenFileDialog d = new OpenFileDialog())
         {
             d.Filter = "Macro files (*.mak)|*.mak|All files (*.*)|*.*";
-            if (Directory.Exists(settings.LastFolder)) d.InitialDirectory = settings.LastFolder;
+            d.InitialDirectory = StartFolder();
             if (d.ShowDialog(this) == DialogResult.OK) LoadFile(d.FileName);
         }
     }
@@ -171,8 +171,7 @@ class MainForm : Form
         {
             d.Filter = "Macro files (*.mak)|*.mak";
             d.FileName = filePath != null ? Path.GetFileName(filePath) : "macro.mak";
-            if (filePath != null) d.InitialDirectory = Path.GetDirectoryName(filePath);
-            else if (Directory.Exists(settings.LastFolder)) d.InitialDirectory = settings.LastFolder;
+            d.InitialDirectory = StartFolder();
             if (d.ShowDialog(this) != DialogResult.OK) return false;
             try
             {
@@ -324,6 +323,14 @@ class MainForm : Form
         settings.Save();
         message = "Settings saved as default";
         UpdateUi();
+    }
+
+    // Where the Open/Save dialogs start: the last folder you opened or saved in (kept in Makro.ini),
+    // or the Desktop the first time / when that folder no longer exists (user decision, 2026-12-10).
+    string StartFolder()
+    {
+        if (!string.IsNullOrEmpty(settings.LastFolder) && Directory.Exists(settings.LastFolder)) return settings.LastFolder;
+        return Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
     }
 
     void RememberFolder(string file)
