@@ -3,6 +3,8 @@
 A tiny macro recorder for Windows, in the spirit of TinyTask: record your mouse and keyboard, then replay them.
 It's one portable `.exe` (currently about 47 KB) with no install and no dependencies. It runs on any Windows 10/11.
 
+*Independent open-source project. Not affiliated with or endorsed by TinyTask or its authors. All code and icons are original.*
+
 ## Download
 Get **`Makro.exe`** from the [latest release](https://github.com/azka226/autonomous_makro/releases/latest). It's a single file, so just double-click it.
 Windows may say "Windows protected your PC" because the file isn't code-signed. Click **More info → Run anyway**.
