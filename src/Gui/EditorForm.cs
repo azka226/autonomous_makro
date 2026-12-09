@@ -24,11 +24,11 @@ partial class EditorForm : Form   // debug mode lives in EditorForm.Debug.cs
         Steps = new List<Step>(steps);
         playSpeed = speed;
         Text = "Edit steps – " + fileName;
-        StartPosition = FormStartPosition.CenterParent;
+        StartPosition = FormStartPosition.Manual;   // placed in OnLoad so it always fits on the screen
         float dpi;   // scale fixed sizes to the screen (125%, 150% ...)
         using (Graphics g = CreateGraphics()) dpi = g.DpiX / 96f;
         scale = dpi;
-        ClientSize = new Size(S(760), S(680));
+        ClientSize = new Size(S(700), S(580));
         MinimumSize = new Size(S(480), S(360));
         ShowInTaskbar = false;
         KeyPreview = true;
@@ -297,6 +297,20 @@ partial class EditorForm : Form   // debug mode lives in EditorForm.Debug.cs
         foreach (int i in list.SelectedIndices) idx.Add(i);
         idx.Sort();
         return idx;
+    }
+
+    // Fit the window on the screen of the main window: shrink it to the free area (taskbar excluded),
+    // centre it on the main window, then push it inside so the title bar (X, minimise) is always visible.
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        Rectangle owner = Owner != null ? Owner.Bounds : Bounds;
+        Rectangle work = Screen.FromRectangle(owner).WorkingArea;
+        int w = Math.Min(Width, work.Width), h = Math.Min(Height, work.Height);
+        int x = owner.Left + (owner.Width - w) / 2, y = owner.Top + (owner.Height - h) / 2;
+        x = Math.Max(work.Left, Math.Min(x, work.Right - w));
+        y = Math.Max(work.Top, Math.Min(y, work.Bottom - h));
+        Bounds = new Rectangle(x, y, w, h);
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e)
