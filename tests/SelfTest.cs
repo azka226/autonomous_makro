@@ -17,6 +17,20 @@ static class SelfTest
         catch (FormatException e) { Check(e.Message.Contains(mustContain), "error '" + e.Message + "' should contain '" + mustContain + "'"); }
     }
 
+    static void TimePlay(Macro m, double speed, int loops, int expectMs)
+    {
+        Player p = new Player();
+        p.Speed = speed; p.Loops = loops;
+        int seen = 0;
+        p.OnLoop = delegate(int cur, int total) { seen = cur; };
+        System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew();
+        bool done = p.Play(m);
+        long ms = sw.ElapsedMilliseconds;
+        Console.WriteLine("  play speed " + speed + " loops " + loops + ": " + ms + " ms (expected ~" + expectMs + ")");
+        Check(done && seen == loops, "finished all " + loops + " loops (saw " + seen + ")");
+        Check(ms >= expectMs - 5 && ms <= expectMs + 100, "timing speed " + speed + " loops " + loops);
+    }
+
     static int Main()
     {
         // 1. Round-trip: write -> parse gives the same steps and screen size
@@ -69,6 +83,21 @@ static class SelfTest
             int r = KeyNames.ToVk(n);
             if (r != -1) Check(r == vk || KeyNames.FromVk(r) == n, "vk " + vk + " -> '" + n + "' -> " + r);
         }
+
+        // 5. Speed math: only waits are scaled
+        Check(Player.ScaledWait(1000, 1) == 1000, "1x");
+        Check(Player.ScaledWait(1000, 2) == 500, "2x");
+        Check(Player.ScaledWait(1000, 0.5) == 2000, "0.5x");
+        Check(Player.ScaledWait(1000, 0.25) == 4000, "0.25x");
+        Check(Player.ScaledWait(1000, 0) == 0, "max speed = no wait");
+        Check(Player.ScaledWait(5, 10) == 1, "rounding");
+
+        // 6. Real playback timing + loop count (wait-only macro, sends no input)
+        Macro w = MakFile.Parse("wait 400");
+        TimePlay(w, 1, 1, 400);
+        TimePlay(w, 2, 1, 200);
+        TimePlay(w, 2, 3, 600);
+        TimePlay(w, 0, 5, 0);
 
         Console.WriteLine("passed " + passed + ", failed " + failed);
         return failed == 0 ? 0 : 1;

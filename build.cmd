@@ -11,7 +11,7 @@ if errorlevel 1 exit /b 1
 
 if exist tests\SelfTest.cs (
   rem SelfTest uses every src file except Program.cs (it has its own Main)
-  "%CSC%" /nologo /target:exe /out:output\SelfTest.exe tests\SelfTest.cs src\Steps.cs src\MakFile.cs
+  "%CSC%" /nologo /target:exe /out:output\SelfTest.exe tests\SelfTest.cs src\Steps.cs src\MakFile.cs src\Player.cs
   if errorlevel 1 exit /b 1
 )
 echo Build OK

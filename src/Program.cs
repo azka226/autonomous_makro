@@ -8,10 +8,35 @@ static class Program
     [DllImport("user32.dll")]
     static extern bool SetProcessDPIAware();
 
+    // Normal start: Makro.exe
+    // Play without window: Makro.exe play <file.mak> [speed] [loops]   (exit code 0 = finished, 1 = stopped, 2 = error)
     [STAThread]
-    static void Main()
+    static int Main(string[] args)
     {
         SetProcessDPIAware();
+        if (args.Length >= 2 && args[0] == "play") return PlayFromCommandLine(args);
+        RunWindow();
+        return 0;
+    }
+
+    static int PlayFromCommandLine(string[] args)
+    {
+        try
+        {
+            Player p = new Player();
+            if (args.Length >= 3) p.Speed = double.Parse(args[2], System.Globalization.CultureInfo.InvariantCulture);
+            if (args.Length >= 4) p.Loops = int.Parse(args[3]);
+            return p.Play(MakFile.Load(args[1])) ? 0 : 1;
+        }
+        catch (Exception e)
+        {
+            MessageBox.Show(e.Message, "Autonomous Makro");
+            return 2;
+        }
+    }
+
+    static void RunWindow()
+    {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         Application.Run(new MainForm());
