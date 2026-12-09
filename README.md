@@ -3,8 +3,11 @@
 A tiny macro recorder for Windows, in the spirit of TinyTask: record your mouse and keyboard, then replay them.
 It's one portable `.exe` (currently about 47 KB) with no install and no dependencies. It runs on any Windows 10/11.
 
-> **Status:** record, play, save, load and the step editor all work. Next: final build and a downloadable release.
-> See [doc/PLAN.md](doc/PLAN.md) for the roadmap.
+## Download
+Get **`Makro.exe`** from the [latest release](https://github.com/azka226/autonomous_makro/releases/latest). It's a single file, so just double-click it.
+Windows may say "Windows protected your PC" because the file isn't code-signed. Click **More info → Run anyway**.
+
+**Hotkeys:** F8 record · F9 play · F10 stop. Every action also has a button.
 
 ## Features
 | Feature | Status |
@@ -16,7 +19,7 @@ It's one portable `.exe` (currently about 47 KB) with no install and no dependen
 | Window with Record / Play / Stop / Open / Save / Speed / Loop | ✅ done |
 | Step editor window (change, insert, delete, reorder steps) | ✅ done |
 
-## Quick start
+## Build it yourself
 1. Build. It uses the C# compiler that ships with Windows, so there's nothing to install:
    ```
    build.cmd

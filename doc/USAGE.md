@@ -1,9 +1,8 @@
 # How to use Autonomous Makro
 
-> Some of this guide describes features still being built. These are marked **(coming)**.
-
 ## 1. Get the program
-- **Easiest (coming):** download `Makro.exe` from the GitHub **Releases** page. It's a single file. Put it anywhere and double-click it; there's nothing to install.
+- **Easiest:** download `Makro.exe` from the [Releases page](https://github.com/azka226/autonomous_makro/releases/latest). It's a single file. Put it anywhere and double-click it; there's nothing to install.
+- Windows may show "Windows protected your PC" the first time, because the file is not code-signed. Click **More info → Run anyway**. You can check the download against the SHA-256 shown on the release page.
 - **Build it yourself:** double-click `build.cmd`. The program appears at `output\Makro.exe`.
 
 ## 2. Record a macro
