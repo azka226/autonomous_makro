@@ -1,6 +1,10 @@
 # Plan: native Linux version (target: CachyOS)
 
 Status: **draft for your review** (2026-12-10). No code yet.
+Your setup: **CachyOS + KDE Plasma**. Session type unknown, but Wayland is the default on current Plasma. To check it on that PC:
+```
+echo $XDG_SESSION_TYPE        # prints "wayland" or "x11"
+```
 Goal: a real Linux program, not the Windows exe under Wine. Same features, same `.mak` files, same look (toolbar, Rec/Play turn into Stop, red/green status line).
 
 ## 1. The big difference: Wayland
@@ -28,6 +32,31 @@ So the Windows approach can't be copied. These are the ways around it:
   3. an X11 session as a fallback.
 
 I won't guess which one works. Phase 0 tests them on your machine and picks the one that does.
+
+## 1b. Existing Linux tools with a similar role (before building our own)
+
+Maybe something ready-made is good enough. This is a summary **from memory, not yet checked on your PC**; phase 0 verifies the top candidates.
+
+| Tool | What it is | Record? | Play? | Wayland (KDE)? | Plus | Minus |
+|---|---|---|---|---|---|---|
+| **TinyTask / Makro.exe under Wine** | the Windows program | only inside Wine/X11 windows | same | ❌ can't see or control native Wayland apps | zero work | doesn't control the real desktop on Wayland |
+| **Actiona** | visual automation tool (Qt), records and replays | ✅ | ✅ | ❌ X11 only | closest to TinyTask; GUI; scripting | X11 only; larger and more complex |
+| **atbswp** | small TinyTask-like recorder (Python) | ✅ | ✅ | ❌ X11 only | very close to TinyTask, simple | X11 only; small project, little maintenance |
+| **xdotool** | command-line tool to send keys and mouse | ❌ | ✅ | ❌ X11 only | very popular, scriptable | no recorder; X11 only |
+| **xnee / cnee** | X11 record and replay | ✅ | ✅ | ❌ X11 only | real record/replay | old, command-line, X11 only |
+| **AutoKey** | text and hotkey automation (Python) | ❌ (scripts) | ✅ | ⚠️ mainly X11 | strong for text expansion and hotkeys | not a mouse recorder |
+| **ydotool / dotool** | send keys and mouse via uinput | ❌ | ✅ | ✅ | works on Wayland | no recorder; no GUI; ydotool needs a background service |
+| **input-remapper** | remap keys/buttons, key macros (GUI) | ❌ | keys only | ✅ | well maintained, GUI | for remapping, not recording mouse sessions |
+| **KDE Custom Shortcuts** | built into System Settings | ❌ | simple key sequences | ✅ | built in | very limited |
+
+### What this means
+- **If the session is X11** (or you're willing to log into "Plasma (X11)"; on newer CachyOS this may need the X11 session package installed):
+  **Actiona** or **atbswp** already give you TinyTask-style record and replay today. *Plus:* no development. *Minus:* X11 only, and their `.mak`-style files aren't compatible with yours.
+- **If the session is Wayland** (the default): **no ready-made tool does full TinyTask-style recording of mouse positions plus replay.** Playback-only tools exist (ydotool/dotool). This gap is what our native port fills.
+- **Recommendation:**
+  1. On the CachyOS PC, run `echo $XDG_SESSION_TYPE`.
+  2. If you only need it working soon and X11 is acceptable, try **Actiona** first. It costs nothing to try.
+  3. If you want it on Wayland, with the same `.mak` files as Windows and your own look, **build the native port below.** It can borrow the proven uinput playback approach from ydotool/dotool.
 
 ## 2. Language and GUI (pros / cons)
 
@@ -89,7 +118,8 @@ Global hotkeys aren't available to normal apps on Wayland. Two layers:
   The PKGBUILD can install the udev rule; the group step is one command. Security note: any program in the `input` group can read every keystroke, which is the price of a macro recorder on Linux.
 
 ## 8. Questions for you
-1. Which **desktop and session** do you use on CachyOS? (KDE Plasma Wayland is the default. Run `echo $XDG_SESSION_TYPE $XDG_CURRENT_DESKTOP`.)
+1. ~~Which desktop?~~ **KDE Plasma** (answered). Still to check on that PC: `echo $XDG_SESSION_TYPE` (wayland or x11).
+1b. After reading section 1b: try an existing tool first (Actiona on X11), or go straight to the native port?
 2. Is **C++ / Qt 6** OK, or do you prefer Python (simpler to read, bigger install)?
 3. Is the one-time setup (input group plus a udev rule) acceptable?
 4. Do you want it in **this same repository** (a `linux/` folder, as planned) or a separate one?
