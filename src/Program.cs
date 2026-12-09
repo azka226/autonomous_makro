@@ -15,7 +15,7 @@ static class Program
     {
         SetProcessDPIAware();
         if (args.Length >= 2 && args[0] == "play") return PlayFromCommandLine(args);
-        RunWindow();
+        RunWindow(args.Length == 1 ? args[0] : null);   // Makro.exe file.mak opens that file
         return 0;
     }
 
@@ -35,10 +35,10 @@ static class Program
         }
     }
 
-    static void RunWindow()
+    static void RunWindow(string startFile)
     {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        Application.Run(new MainForm());
+        Application.Run(new MainForm(startFile));
     }
 }
