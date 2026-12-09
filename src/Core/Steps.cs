@@ -85,3 +85,16 @@ static class InputTag
 {
     public const int Magic = 0x4D414B52;   // "MAKR"
 }
+
+static class StepTools
+{
+    // Where on screen does line 'index' act? Returns the index of the move step that sets the mouse position
+    // for that line: the line itself if it is a move, else the nearest move above it. -1 if there is none.
+    public static int PositionIndex(List<Step> steps, int index)
+    {
+        if (index >= steps.Count) index = steps.Count - 1;
+        for (int i = index; i >= 0; i--)
+            if (steps[i].Kind == StepKind.Move) return i;
+        return -1;
+    }
+}

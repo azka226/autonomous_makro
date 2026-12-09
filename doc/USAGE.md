@@ -58,6 +58,27 @@ If a line is wrong, the program refuses to play the file and tells you the line 
 
 **In the program:** click **Edit** (Ctrl+E). Select a step, change its text in the box below, and press **Enter**. You can also **Insert after**, **Delete** (Del key), **Move up** or **Move down**; several steps can be selected with Ctrl or Shift. **OK** keeps the changes (then click **Save**), **Cancel** throws them away. **Open in Notepad** edits the saved file as text instead.
 
+**Understanding the numbers in `move x y`** (in the editor):
+- **Mouse: x, y** shows where the pointer is right now. Point at something to read its numbers.
+- **Show on screen** flashes a red crosshair where the selected line acts. A click line uses the `move` above it.
+- **Go there** moves the pointer to that spot without clicking.
+- **Pick position**: click anywhere on screen to set the spot. It updates a selected `move` line, or adds a `move` before a selected click. That click isn't passed on to the app. Right-click cancels.
+
+**Debug: run a macro line by line** (like stepping through Excel VBA):
+
+| Key | Action |
+|---|---|
+| **F11** | Step: run the ➜ line (shown yellow), then stop at the next one |
+| **F12** | Run until the next ● breakpoint or the end (waits are kept) |
+| **F7** | Breakpoint on/off for the selected line(s) |
+| **F10** | While running: pause. While paused: stop debugging (held keys are released). |
+
+- **Before stepping, click into your target app** (e.g. Notepad), then press F11. The keys work even when the editor isn't the active window.
+- If a line would type into the editor, or click on Makro's own window, it is **not run**. The editor tells you why, so you can move the window or click your app first.
+- While paused you can edit, insert or delete lines, then continue. **Set next line** makes the selected line run next (jump forward or back).
+- **Skip waits when stepping** (on by default) passes over `wait` lines instantly with F11.
+- While the editor is open, F7, F11 and F12 belong to the debugger (other apps don't receive them), and F8/F9 don't record or play.
+
 ## 6. Settings file (`Makro.ini`)
 - Defaults: speed 1x, loop **once**, no pause, always on top, simplify mouse moves on.
 - **Loop always starts at "Once" every time you open Makro.exe**, for safety. It is never saved, so a forgotten "Forever" can't surprise you.

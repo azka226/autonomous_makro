@@ -11,6 +11,6 @@ rem The program: every .cs file under src\ (all folders)
 if errorlevel 1 exit /b 1
 
 rem The tests: the non-GUI parts only (SelfTest has its own Main)
-"%CSC%" /nologo /codepage:65001 /target:exe /out:output\SelfTest.exe tests\SelfTest.cs src\Core\Steps.cs src\Core\MakFile.cs src\Playback\Player.cs src\Recording\Recorder.cs
+"%CSC%" /nologo /codepage:65001 /target:exe /out:output\SelfTest.exe tests\SelfTest.cs src\Core\Steps.cs src\Core\MakFile.cs src\Playback\Player.cs src\Playback\InputSender.cs src\Playback\StepRunner.cs src\Recording\Recorder.cs
 if errorlevel 1 exit /b 1
 echo Build OK

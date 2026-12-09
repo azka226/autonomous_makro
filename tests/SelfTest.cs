@@ -179,6 +179,42 @@ static class SelfTest
             catch (FormatException) { Check(true, ""); }
         }
 
+        // 9c. Which move gives a line its screen position (editor "Show / Go there")
+        List<Step> ps = MakFile.Parse("wait 10\nmove 5 6\nclick left down\nwait 3\nclick left up\nmove 7 8\nkey press a").Steps;
+        Check(StepTools.PositionIndex(ps, 0) == -1, "no move above line 1");
+        Check(StepTools.PositionIndex(ps, 1) == 1, "a move is its own position");
+        Check(StepTools.PositionIndex(ps, 2) == 1 && StepTools.PositionIndex(ps, 4) == 1, "click uses the move above");
+        Check(StepTools.PositionIndex(ps, 6) == 5, "nearest move above wins");
+        Check(StepTools.PositionIndex(ps, 99) == 5, "index past the end is clamped");
+
+        // 9d. Debug runner (wait-only macros: no real input is sent)
+        List<Step> dbg = MakFile.Parse("wait 50\nwait 50\nwait 50\nwait 50\nwait 50").Steps;
+        StepRunner sr = new StepRunner();
+        sr.Speed = 1;
+        HashSet<Step> bp = new HashSet<Step>();
+        bp.Add(dbg[3]);
+        System.Diagnostics.Stopwatch dsw = System.Diagnostics.Stopwatch.StartNew();
+        int stopAt = sr.RunToBreak(dbg, 0, bp, null);
+        long dms = dsw.ElapsedMilliseconds;
+        Check(stopAt == 3 && sr.PauseReason == "Breakpoint", "run stops before the breakpoint line (got " + stopAt + ", " + sr.PauseReason + ")");
+        Check(dms >= 145 && dms < 300, "run keeps waits: 3 x 50 ms (took " + dms + ")");
+        Check(sr.RunToBreak(dbg, 3, bp, null) == 5 && sr.PauseReason == null, "starting ON a breakpoint runs past it to the end");
+        bp.Add(dbg[0]);
+        Check(sr.RunToBreak(dbg, 0, bp, null) == 3, "breakpoint on the start line is ignored");
+        List<int> seen = new List<int>();
+        sr.RunToBreak(dbg, 2, new HashSet<Step>(), i => seen.Add(i));
+        Check(string.Join(",", seen.ConvertAll(x => x.ToString()).ToArray()) == "3,4,5", "progress reports each next line");
+        sr.SkipWaits = true;
+        dsw = System.Diagnostics.Stopwatch.StartNew();
+        Check(sr.StepOne(dbg[0]) && dsw.ElapsedMilliseconds < 30, "step skips waits when SkipWaits is on");
+        sr.SkipWaits = false;
+        dsw = System.Diagnostics.Stopwatch.StartNew();
+        Check(sr.StepOne(dbg[0]) && dsw.ElapsedMilliseconds >= 45, "step keeps waits when SkipWaits is off");
+        sr.Guard = s => "not allowed";
+        Check(!sr.StepOne(dbg[0]) && sr.PauseReason == "not allowed", "guard refuses a step");
+        Check(sr.RunToBreak(dbg, 1, new HashSet<Step>(), null) == 1 && sr.PauseReason == "not allowed", "guard pauses a run before the line");
+        Check(sr.HeldText() == "", "nothing held");
+
         // 9. A recording saves and loads back unchanged
         Macro rec = new Macro();
         b = new RecordBuilder(0);

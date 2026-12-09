@@ -36,6 +36,7 @@ class MainForm : Form
     Bitmap icoPlay, icoStop, icoRec;
 
     Recorder recorder = new Recorder();
+    bool editorOpen;
     bool simplifyMoves = true;
     System.Windows.Forms.Timer recTimer;   // refreshes the live step count while recording
 
@@ -218,9 +219,11 @@ class MainForm : Form
     void OnEdit()
     {
         bool canUseNotepad = filePath != null && !dirty;
-        using (EditorForm ed = new EditorForm(macro.Steps, FileName(), canUseNotepad))
+        using (EditorForm ed = new EditorForm(macro.Steps, FileName(), canUseNotepad, speed))
         {
-            DialogResult r = ed.ShowDialog(this);
+            editorOpen = true;   // F8/F9 must not record or play while the editor (and its debugger) is open
+            DialogResult r;
+            try { r = ed.ShowDialog(this); } finally { editorOpen = false; }
             if (r == DialogResult.OK && ed.Changed)
             {
                 macro.Steps = ed.Steps;
@@ -456,6 +459,7 @@ class MainForm : Form
         if (m.Msg == Hotkeys.WM_HOTKEY)
         {
             int id = m.WParam.ToInt32();
+            if (editorOpen && id != Hotkeys.Stop) return;
             if (id == Hotkeys.Rec) OnRec(false);
             else if (id == Hotkeys.Play && !recorder.IsRecording) OnPlay();
             else if (id == Hotkeys.Stop) OnStopKey();
