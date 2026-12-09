@@ -6,14 +6,14 @@
 - **Easiest (coming):** download `Makro.exe` from the GitHub **Releases** page. It's a single file. Put it anywhere and double-click it; there's nothing to install.
 - **Build it yourself:** double-click `build.cmd`. The program appears at `output\Makro.exe`.
 
-## 2. Record a macro (coming)
+## 2. Record a macro
 1. Start `Makro.exe`. A small window opens, and it stays on top of other windows.
 2. Press **F8**, or click **Rec**. Now do what you want to repeat: move, click, type.
 3. Press **F8** again to stop recording.
 4. Click **Save** and choose a name, for example `daily_report.mak`.
 
 ## 3. Play a macro
-**With the window (coming):** click **Open**, then choose the speed and the loop mode, then press **F9** or click **Play**.
+**With the window:** click **Open**, then choose the speed and the loop mode, then press **F9** or click **Play**.
 
 **From the command line (works now):**
 ```
@@ -59,9 +59,11 @@ If a line is wrong, the program refuses to play the file and tells you the line 
 A step editor inside the program is **(coming)**.
 
 ## 6. Settings file (`Makro.ini`)
-- Speed, loop, pause between loops, always-on-top, hide-while-playing and the last-used folder are remembered between runs.
-- They're saved in `Makro.ini` **next to `Makro.exe`** (e.g. `output\Makro.ini`). If that folder is read-only, they go to `%APPDATA%\AutonomousMakro\Makro.ini` instead.
-- The file is created the first time you change a setting or open/save a macro.
+- Defaults: speed 1x, loop **once**, no pause, always on top, simplify mouse moves on.
+- **Loop always starts at "Once" every time you open Makro.exe**, for safety. It is never saved, so a forgotten "Forever" can't surprise you.
+- Changing speed, pause or a preference applies **to this session only**. To keep your choices as the new defaults, pick **Prefs → Save settings as default**.
+- The last-used folder is remembered automatically.
+- Settings are saved in `Makro.ini` **next to `Makro.exe`** (e.g. `output\Makro.ini`). If that folder is read-only, they go to `%APPDATA%\AutonomousMakro\Makro.ini` instead.
 - It's plain text, so you can edit it in Notepad. To reset everything, delete it.
 
 ## 7. Tips and limits

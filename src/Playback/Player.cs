@@ -9,7 +9,7 @@ using System.Threading;
 
 class Player
 {
-    public const int Magic = 0x4D414B52;   // marks our own injected input so the Recorder can ignore it
+    public const int Magic = InputTag.Magic;   // marks our own injected input so the Recorder can ignore it
 
     public double Speed = 1.0;      // 0.5 = half speed, 2 = double; 0 or less = "max" (no waits)
     public int Loops = 1;           // exact count; 0 = forever

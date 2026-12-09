@@ -1,19 +1,19 @@
 # Autonomous Makro
 
 A tiny macro recorder for Windows, in the spirit of TinyTask: record your mouse and keyboard, then replay them.
-It's one portable `.exe` (currently about 10 KB) with no install and no dependencies. It runs on any Windows 10/11.
+It's one portable `.exe` (currently about 40 KB) with no install and no dependencies. It runs on any Windows 10/11.
 
-> **Status: work in progress.** Playback works. Recording and the buttons in the window are not built yet.
+> **Status: work in progress.** Record, play, save and load work. The built-in step editor is next.
 > See [doc/PLAN.md](doc/PLAN.md) for the roadmap.
 
 ## Features
 | Feature | Status |
 |---|---|
-| Play a macro, with speed (0.25x–10x or max) and looping (exact count or forever) | ✅ done (command line) |
+| Play a macro, with speed (0.25x–10x or max) and looping (exact count or forever) | ✅ done |
 | Hold **F10** to stop | ✅ done |
 | Plain-text `.mak` macro files you can edit in Notepad | ✅ done |
-| Record mouse and keyboard (F8) | ⏳ step 4 |
-| Window with Record / Play / Stop / Open / Save / Speed / Loop | ⏳ step 5 |
+| Record mouse and keyboard (F8) | ✅ done |
+| Window with Record / Play / Stop / Open / Save / Speed / Loop | ✅ done |
 | Step editor window | ⏳ step 6 |
 
 ## Quick start

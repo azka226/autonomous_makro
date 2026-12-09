@@ -31,9 +31,13 @@ class MainForm : Form
     ToolStrip bar;
     ToolStripButton btnOpen, btnSave, btnRec, btnPlay, btnEdit;
     ToolStripDropDownButton btnSpeed, btnLoop, btnPrefs;
-    ToolStripMenuItem miTopMost, miHide;
+    ToolStripMenuItem miTopMost, miHide, miSimplify;
     Label status;
-    Bitmap icoPlay, icoStop;
+    Bitmap icoPlay, icoStop, icoRec;
+
+    Recorder recorder = new Recorder();
+    bool simplifyMoves = true;
+    System.Windows.Forms.Timer recTimer;   // refreshes the live step count while recording
 
     public MainForm(string startFile)
     {
@@ -42,13 +46,19 @@ class MainForm : Form
         MaximizeBox = false;
         KeyPreview = true;
         settings = Settings.Load();
-        speed = settings.Speed; loops = settings.Loops; loopPauseMs = settings.LoopPauseMs;
+        speed = settings.Speed; loopPauseMs = settings.LoopPauseMs;
+        loops = 1;   // safety: always start at "Once", never loaded from Makro.ini (user decision 2026-12-10)
         hideWhilePlaying = settings.HideWhilePlaying; TopMost = settings.TopMost;
 
         int icon;
         using (Graphics g = CreateGraphics()) icon = (int)(32 * g.DpiX / 96);
         icoPlay = Icons.Make("play", icon);
         icoStop = Icons.Make("stop", icon);
+        icoRec = Icons.Make("rec", icon);
+        simplifyMoves = settings.SimplifyMoves;
+        recTimer = new System.Windows.Forms.Timer();
+        recTimer.Interval = 250;
+        recTimer.Tick += (s, e) => UpdateUi();
 
         bar = new ToolStrip();
         bar.GripStyle = ToolStripGripStyle.Hidden;
@@ -59,7 +69,7 @@ class MainForm : Form
 
         btnOpen = Button("open", "Open\nCtrl+O", "Open a .mak macro file", OnOpen);
         btnSave = Button("save", "Save\nCtrl+S", "Save the macro as a .mak file", () => OnSave());
-        btnRec = Button("rec", "Rec\nF8", "Record mouse and keyboard (F8). Press F8 or F10 to stop.", OnRec);
+        btnRec = Button("rec", "Rec\nF8", "Record mouse and keyboard (F8). Press F8 or F10 to stop.", () => OnRec(true));
         btnPlay = Button("play", "Play\nF9", "Play the macro (F9). Press F9 or F10 to stop.", OnPlay);
         btnEdit = Button("edit", "Edit\nCtrl+E", "Edit the steps in Notepad; the macro reloads when Notepad closes", OnEdit);
 
@@ -80,6 +90,10 @@ class MainForm : Form
         miHide = new ToolStripMenuItem("Hide window while playing", null, (s, e) => { hideWhilePlaying = !hideWhilePlaying; SettingsChanged(); });
         btnPrefs.DropDownItems.Add(miTopMost);
         btnPrefs.DropDownItems.Add(miHide);
+        miSimplify = new ToolStripMenuItem("Simplify mouse moves (smaller files)", null, (s, e) => { simplifyMoves = !simplifyMoves; SettingsChanged(); });
+        btnPrefs.DropDownItems.Add(miSimplify);
+        btnPrefs.DropDownItems.Add(new ToolStripSeparator());
+        btnPrefs.DropDownItems.Add("Save settings as default", null, (s, e) => SaveSettingsAsDefault());
         btnPrefs.DropDownItems.Add(new ToolStripSeparator());
         btnPrefs.DropDownItems.Add("Help (hotkeys)...", null, (s, e) => ShowHelp());
 
@@ -170,13 +184,6 @@ class MainForm : Form
         return true;
     }
 
-    void OnRec()
-    {
-        // TODO build step 4: start/stop the Recorder here.
-        message = "Recording is not built yet (build step 4)";
-        UpdateUi();
-    }
-
     void OnPlay()
     {
         if (player != null) { player.Stop(); return; }   // Play turns into Stop while playing
@@ -216,7 +223,7 @@ class MainForm : Form
         message = "Editing in Notepad: save and close Notepad to reload";
         UpdateUi();
         string path = filePath;
-        Thread t = new Thread(() => { np.WaitForExit(); Ui(() => { if (filePath == path && player == null) LoadFile(path); }); });
+        Thread t = new Thread(() => { np.WaitForExit(); Ui(() => { if (filePath == path && !dirty && player == null && !recorder.IsRecording) LoadFile(path); }); });
         t.IsBackground = true;
         t.Start();
     }
@@ -224,7 +231,7 @@ class MainForm : Form
     void OnStopKey()
     {
         if (player != null) player.Stop();
-        // TODO build step 4: also stop the Recorder.
+        StopRecording(false);
     }
 
     // ---------- helpers ----------
@@ -288,12 +295,16 @@ class MainForm : Form
             AppName + ": help");
     }
 
-    // Writes Makro.ini right away, so a crash or power loss doesn't lose the change.
-    void SettingsChanged()
+    // A changed setting applies to this session only. It becomes the default for next time
+    // only when the user picks Prefs > "Save settings as default" (user decision, 2026-12-10).
+    void SettingsChanged() { UpdateUi(); }
+
+    void SaveSettingsAsDefault()
     {
-        settings.Speed = speed; settings.Loops = loops; settings.LoopPauseMs = loopPauseMs;
-        settings.TopMost = TopMost; settings.HideWhilePlaying = hideWhilePlaying;
+        settings.Speed = speed; settings.LoopPauseMs = loopPauseMs;   // loop count is never saved (safety)
+        settings.TopMost = TopMost; settings.HideWhilePlaying = hideWhilePlaying; settings.SimplifyMoves = simplifyMoves;
         settings.Save();
+        message = "Settings saved as default";
         UpdateUi();
     }
 
@@ -320,14 +331,22 @@ class MainForm : Form
     void UpdateUi()
     {
         bool playing = player != null;
+        bool recording = recorder.IsRecording;
+        bool busy = playing || recording;
         string loopText = loops == 0 ? "∞" : loops.ToString();
         string name = FileName() + (dirty ? " *" : "");
 
-        Text = AppName + " – " + name + (playing ? " – Playing " + currentLoop + "/" + loopText : "");
+        Text = AppName + " – " + name + (playing ? " – Playing " + currentLoop + "/" + loopText : recording ? " – Recording" : "");
+        // The active button turns into a Stop button; everything else is greyed out.
         btnPlay.Image = playing ? icoStop : icoPlay;
         btnPlay.Text = playing ? "Stop\nF9/F10" : "Play\nF9";
-        btnOpen.Enabled = btnSave.Enabled = btnRec.Enabled = btnEdit.Enabled = !playing;
-        btnSpeed.Enabled = btnLoop.Enabled = btnPrefs.Enabled = !playing;
+        btnRec.Image = recording ? icoStop : icoRec;
+        btnRec.Text = recording ? "Stop\nF8/F10" : "Rec\nF8";
+        btnPlay.Enabled = !recording;
+        btnRec.Enabled = !playing;
+        btnOpen.Enabled = btnSave.Enabled = btnEdit.Enabled = !busy;
+        btnSpeed.Enabled = btnLoop.Enabled = btnPrefs.Enabled = !busy;
+        miSimplify.Checked = simplifyMoves;
         btnSpeed.Text = "Speed\n" + SpeedText(speed);
         btnLoop.Text = "Loop\n×" + loopText;
         foreach (ToolStripItem i in btnSpeed.DropDownItems) { ToolStripMenuItem mi = i as ToolStripMenuItem; if (mi != null) mi.Checked = (double)mi.Tag == speed; }
@@ -335,8 +354,46 @@ class MainForm : Form
         miTopMost.Checked = TopMost;
         miHide.Checked = hideWhilePlaying;
 
-        string state = playing ? "▶ Playing loop " + currentLoop + "/" + loopText + ". Press F9 or F10 to stop" : message;
-        status.Text = "📄 " + name + "  ·  " + macro.Steps.Count + " steps  ·  " + Duration() + "  ·  " + state;
+        if (recording)
+        {
+            status.BackColor = Color.FromArgb(255, 205, 205);   // red = recording
+            status.Text = "● Recording…  " + recorder.Count + " steps  ·  press F8 / F10 or click Stop to end";
+        }
+        else if (playing)
+        {
+            status.BackColor = Color.FromArgb(200, 240, 200);   // green = playing
+            status.Text = "▶ Playing " + name + "  ·  loop " + currentLoop + "/" + loopText + "  ·  press F9 / F10 to stop";
+        }
+        else
+        {
+            status.BackColor = SystemColors.Control;
+            status.Text = "📄 " + name + "  ·  " + macro.Steps.Count + " steps  ·  " + Duration() + "  ·  " + message;
+        }
+    }
+
+    // ---------- recording ----------
+    void OnRec(bool byButton)
+    {
+        if (player != null) return;
+        if (recorder.IsRecording) { StopRecording(byButton); return; }
+        if (!ConfirmDiscard()) return;
+        recorder.Simplify = simplifyMoves;
+        try { recorder.Start(); }
+        catch (Exception e) { MessageBox.Show(this, e.Message, "Could not start recording"); return; }
+        recTimer.Start();
+        UpdateUi();
+    }
+
+    // byButton: stopped by clicking our Stop button, so the mouse trip to it is not kept.
+    void StopRecording(bool byButton)
+    {
+        if (!recorder.IsRecording) return;
+        recTimer.Stop();
+        macro = recorder.Stop(byButton);
+        filePath = null;
+        dirty = macro.Steps.Count > 0;
+        message = macro.Steps.Count > 0 ? "Recorded: click Save to keep it" : "Nothing was recorded";
+        UpdateUi();
     }
 
     // Run on the UI thread (safe to call from the player thread).
@@ -359,8 +416,8 @@ class MainForm : Form
         if (m.Msg == Hotkeys.WM_HOTKEY)
         {
             int id = m.WParam.ToInt32();
-            if (id == Hotkeys.Rec && player == null) OnRec();
-            else if (id == Hotkeys.Play) OnPlay();
+            if (id == Hotkeys.Rec) OnRec(false);
+            else if (id == Hotkeys.Play && !recorder.IsRecording) OnPlay();
             else if (id == Hotkeys.Stop) OnStopKey();
             return;
         }
@@ -369,7 +426,7 @@ class MainForm : Form
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
-        if (player == null)
+        if (player == null && !recorder.IsRecording)
         {
             if (keyData == (Keys.Control | Keys.O)) { OnOpen(); return true; }
             if (keyData == (Keys.Control | Keys.S)) { OnSave(); return true; }
@@ -381,6 +438,7 @@ class MainForm : Form
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         if (player != null) player.Stop();
+        StopRecording(true);          // keep what was recorded so far; ConfirmDiscard offers to save it
         if (!ConfirmDiscard()) { e.Cancel = true; return; }
         Hotkeys.UnregisterAll(Handle);
         base.OnFormClosing(e);

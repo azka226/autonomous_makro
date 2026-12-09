@@ -119,6 +119,9 @@ Rule: the forms contain no recording or playback logic, and Recorder/Player cont
 6. **Editor window**: edit, insert, delete, and move steps up or down, plus "Open in Notepad".
 7. **Final build + release**: measure the `.exe` size and RAM use and report them. Publish `Makro.exe` as a GitHub Release (one file to download, like TinyTask), but only when asked.
 8. **Short user guide** in `doc/USAGE.md`.
+9. **Modular clean-up (after everything works)**: split `src/` into folders by job, with no behaviour change, then re-run all tests:
+   `src/Core/` (Steps, MakFile, Settings), `src/Recording/` (Recorder), `src/Playback/` (Player),
+   `src/Gui/` (MainForm, EditorForm, Icons, Hotkeys), `src/Program.cs` (entry point). Also update `build.cmd`, this plan and `CLAUDE.md`.
 
 After each step, run the build + SelfTest + a real sample run before moving on.
 

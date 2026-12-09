@@ -12,18 +12,25 @@ Full plan and decisions: `doc/PLAN.md` — read it first.
 
 ## Structure
 ```
-data/input/      original inputs — READ-ONLY
-output/          generated files — the only place results are written
-src/             code
-tests/           pytest suite (+ small fixtures, no internet)
+doc/             PLAN.md, GUI_PLAN.md, USAGE.md (user guide; keep in sync with features)
+output/          build results + Makro.ini (gitignored)
+src/             Core/ Recording/ Playback/ Gui/ + Program.cs (see src/README.md for dependency rules)
+tests/           SelfTest.cs (console test, no framework) + sample .mak files
 .claude/         settings.json (permission deny-list) + rules/
 ```
 
 ## Commands
 ```
-build.cmd                 # (to be created) compile → output\Makro.exe + output\SelfTest.exe
-output\SelfTest.exe       # run tests
+build.cmd                 # compile → output\Makro.exe + output\SelfTest.exe
+output\SelfTest.exe       # run tests (exit 0 = all passed)
 ```
+New .exe files start slowly the first time (antivirus scan): run builds/tests in the background.
+
+## User decisions (keep)
+- Loop count always starts at "Once" on every start of Makro.exe; it is never saved to Makro.ini (safety).
+- Other settings apply to the session only, until Prefs > "Save settings as default".
+- Buttons must always show state: Rec/Play turn into Stop; status line red = recording, green = playing.
+- Commits use the GitHub noreply email (repo-local git config); repo is public, MIT.
 
 ## Conventions
 - Verify every change with tests or a real sample run, not only by reading code.

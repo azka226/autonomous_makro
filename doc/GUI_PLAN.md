@@ -32,6 +32,17 @@ It follows the same idea as TinyTask (one compact row of buttons), but uses our 
 
 **F10 always stops** recording or playing, even when the window is hidden.
 
+## Showing what is running (added 2026-12-10)
+You can always see at a glance whether it is recording, playing, or idle:
+
+| State | Rec button | Play button | Status line | Title |
+|---|---|---|---|---|
+| Idle | ● red dot, "Rec F8" | ▶ green, "Play F9" | normal grey | `Autonomous Makro – file.mak` |
+| **Recording** | **■ Stop icon, "Stop F8/F10"** | greyed out | **red background**: `● Recording… 42 steps · F8/F10 or Stop to end` | `… – Recording` |
+| **Playing** | greyed out | **■ Stop icon, "Stop F9/F10"** | **green background**: `▶ Playing loop 3/5 · F9/F10 to stop` | `… – Playing 3/5` |
+
+While one action runs, all other buttons are greyed out. The step counter updates live while recording.
+
 ## Hotkey reminders (so you never need to remember them)
 1. The hotkey is printed **under** the Rec and Play labels (`F8`, `F9`).
 2. Hovering a button shows a tooltip, e.g. "Record (F8): press again or F10 to stop".

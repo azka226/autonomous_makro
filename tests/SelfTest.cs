@@ -17,6 +17,14 @@ static class SelfTest
         catch (FormatException e) { Check(e.Message.Contains(mustContain), "error '" + e.Message + "' should contain '" + mustContain + "'"); }
     }
 
+    static void Expect(List<Step> steps, string expected, string what)
+    {
+        List<string> lines = new List<string>();
+        foreach (Step s in steps) lines.Add(s.ToString());
+        string got = string.Join("|", lines.ToArray());
+        Check(got == expected, what + "\n    got:      " + got + "\n    expected: " + expected);
+    }
+
     static void TimePlay(Macro m, double speed, int loops, int expectMs)
     {
         Player p = new Player();
@@ -98,6 +106,59 @@ static class SelfTest
         TimePlay(w, 2, 1, 200);
         TimePlay(w, 2, 3, 600);
         TimePlay(w, 0, 5, 0);
+
+        // 7. Every key code 1..254 gets a name that reads back to the same code (unnamed ones become "vkNNN")
+        for (int vk = 1; vk < 255; vk++)
+            Check(KeyNames.ToVk(KeyNames.FromVk(vk)) == vk, "key code " + vk + " -> '" + KeyNames.FromVk(vk) + "' must read back");
+        Check(KeyNames.ToVk("vk7") == 7 && KeyNames.ToVk("vk0") == -1 && KeyNames.ToVk("vk300") == -1 && KeyNames.ToVk("vk07") == -1, "vkNNN names");
+
+        // 8. RecordBuilder: input events -> steps
+        RecordBuilder b = new RecordBuilder(0);
+        b.MoveIntervalMs = 10;
+        b.Move(0, 10, 10);            // written
+        b.Move(5, 11, 11);            // too soon: kept as pending
+        b.Move(8, 12, 12);            // too soon: replaces pending
+        b.Move(20, 13, 13);           // written, pending dropped
+        Expect(b.Finish(false), "move 10 10|wait 20|move 13 13", "moves are thinned");
+
+        b = new RecordBuilder(0);
+        b.Move(0, 1, 1);
+        b.Move(3, 5, 5);              // pending
+        b.Button(10, "left", true, 6, 6);
+        b.Button(90, "left", false, 6, 6);
+        Expect(b.Finish(false), "move 1 1|wait 3|move 5 5|wait 7|move 6 6|click left down|wait 80|click left up", "click flushes pending move, no duplicate move");
+
+        b = new RecordBuilder(100);   // recording started at t=100
+        b.Wheel(150, 0, 60, 0, 0);    // half a notch: nothing yet
+        b.Wheel(160, 0, 60, 0, 0);    // now one full notch up
+        b.Wheel(170, 0, -240, 0, 0);  // two notches down
+        Expect(b.Finish(false), "wait 60|move 0 0|scroll 0 1|wait 10|scroll 0 -2", "wheel adds up small steps");
+
+        b = new RecordBuilder(0);
+        b.Key(0, 0xA2, true);         // left ctrl
+        b.Key(40, 0x43, true);
+        b.Key(60, 0x43, false);
+        b.Key(70, 0xA2, false);
+        Expect(b.Finish(false), "key down lctrl|wait 40|key down c|wait 20|key up c|wait 10|key up lctrl", "keys");
+
+        b = new RecordBuilder(0);
+        b.Button(0, "right", true, 50, 60);
+        b.Button(30, "right", false, 50, 60);
+        b.Move(100, 400, 400);        // the trip to our Stop button
+        b.Move(200, 500, 500);
+        Expect(b.Finish(true), "move 50 60|click right down|wait 30|click right up", "trailing moves dropped when stopped by button");
+
+        b = new RecordBuilder(0);
+        b.Move(0, 1, 1);
+        b.Move(4, 2, 2);              // pending, then stopped by hotkey: kept
+        Expect(b.Finish(false), "move 1 1|wait 4|move 2 2", "pending move kept when stopped by hotkey");
+
+        // 9. A recording saves and loads back unchanged
+        Macro rec = new Macro();
+        b = new RecordBuilder(0);
+        b.Move(0, 3, 4); b.Key(5, 0x20, true); b.Key(9, 0x20, false); b.Key(12, 0xBC, true);
+        rec.Steps = b.Finish(false);
+        Check(MakFile.Write(MakFile.Parse(MakFile.Write(rec))) == MakFile.Write(rec), "recorded macro round-trips through .mak");
 
         Console.WriteLine("passed " + passed + ", failed " + failed);
         return failed == 0 ? 0 : 1;

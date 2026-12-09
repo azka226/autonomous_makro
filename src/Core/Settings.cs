@@ -10,10 +10,10 @@ using System.Windows.Forms;
 class Settings
 {
     public double Speed = 1;
-    public int Loops = 1;
     public int LoopPauseMs = 0;
     public bool TopMost = true;
     public bool HideWhilePlaying = false;
+    public bool SimplifyMoves = true;
     public string LastFolder = "";
 
     static string PortablePath { get { return Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "Makro.ini"); } }
@@ -33,10 +33,10 @@ class Settings
                 string k = line.Substring(0, eq).Trim().ToLowerInvariant(), v = line.Substring(eq + 1).Trim();
                 double d; int n;
                 if (k == "speed" && double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out d)) s.Speed = d;
-                else if (k == "loops" && int.TryParse(v, out n) && n >= 0) s.Loops = n;
                 else if (k == "looppausems" && int.TryParse(v, out n) && n >= 0) s.LoopPauseMs = n;
                 else if (k == "topmost") s.TopMost = v == "1";
                 else if (k == "hidewhileplaying") s.HideWhilePlaying = v == "1";
+                else if (k == "simplifymoves") s.SimplifyMoves = v == "1";
                 else if (k == "lastfolder") s.LastFolder = v;
             }
         }
@@ -49,10 +49,10 @@ class Settings
         StringBuilder sb = new StringBuilder();
         sb.AppendLine("# Autonomous Makro settings (key=value). Delete this file to reset.");
         sb.AppendLine("speed=" + Speed.ToString(CultureInfo.InvariantCulture));
-        sb.AppendLine("loops=" + Loops);
         sb.AppendLine("loopPauseMs=" + LoopPauseMs);
         sb.AppendLine("topMost=" + (TopMost ? 1 : 0));
         sb.AppendLine("hideWhilePlaying=" + (HideWhilePlaying ? 1 : 0));
+        sb.AppendLine("simplifyMoves=" + (SimplifyMoves ? 1 : 0));
         sb.AppendLine("lastFolder=" + LastFolder);
         string text = sb.ToString();
         try { File.WriteAllText(PortablePath, text, new UTF8Encoding(false)); }

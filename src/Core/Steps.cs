@@ -58,6 +58,10 @@ static class KeyNames
         if (Aliases.TryGetValue(name, out vk)) return vk;
         if (name.Length == 1 && char.IsDigit(name[0])) return name[0];   // "1" -> VK '1'
         if (char.IsDigit(name[0])) return -1;                            // block numeric strings like "17"
+        int code;                                                        // "vk123": a key without a name
+        if (name.Length > 2 && name.StartsWith("vk", StringComparison.OrdinalIgnoreCase)
+            && int.TryParse(name.Substring(2), out code) && name.Substring(2) == code.ToString())
+            return (code > 0 && code < 255) ? code : -1;
         Keys k;
         if (!Enum.TryParse(name, true, out k)) return -1;
         int v = (int)k;
@@ -70,6 +74,14 @@ static class KeyNames
         foreach (KeyValuePair<string, int> a in Aliases)
             if (a.Value == vk) return a.Key;
         if (vk >= '0' && vk <= '9') return ((char)vk).ToString();
-        return ((Keys)vk).ToString().ToLowerInvariant();
+        string name = ((Keys)vk).ToString().ToLowerInvariant();
+        if (ToVk(name) != vk) name = "vk" + vk;   // no usable name: write the code itself
+        return name;
     }
+}
+
+// Marks input sent by our Player, so the Recorder can tell it apart from the user's real input.
+static class InputTag
+{
+    public const int Magic = 0x4D414B52;   // "MAKR"
 }
