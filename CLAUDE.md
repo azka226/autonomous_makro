@@ -34,7 +34,7 @@ New .exe files start slowly the first time (antivirus scan): run builds/tests in
 - Commits use the GitHub noreply email (repo-local git config); repo is public, MIT.
 - Open/Save dialogs start in the last folder used (Makro.ini lastFolder); first time or missing folder = Desktop.
 - Debugger keys (editor only): F11 step, F12 run to breakpoint, F7 breakpoint, F10 pause/stop. F12 is caught by a keyboard hook (Windows reserves it as a hotkey).
-- Releases: v1.0.0 (first, incl. custom speed), v1.1.0 (position helpers + debugger). New features get a new version only when the user asks.
+- Releases: v1.0.0 (first, incl. custom speed), v1.1.0 (position helpers + debugger), v1.1.1 (playback fixes: macro can't stop itself, Forever loops). New features get a new version only when the user asks.
 
 ## Conventions
 - Verify every change with tests or a real sample run, not only by reading code.
