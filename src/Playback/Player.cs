@@ -52,9 +52,9 @@ class Player
     }
 
     // Blocks until finished or stopped. Returns true if it ran to the end.
+    // One Player per play: 'stopping' is NOT reset here, so a Stop() that arrives before the thread starts still counts.
     public bool Play(Macro m)
     {
-        stopping = false;
         try
         {
             for (int loop = 1; Loops == 0 || loop <= Loops; loop++)

@@ -12,9 +12,10 @@ static class Hotkeys
     public static string RegisterAll(IntPtr window)
     {
         string failed = "";
-        if (!RegisterHotKey(window, Rec, 0, 0x77)) failed += " F8";
-        if (!RegisterHotKey(window, Play, 0, 0x78)) failed += " F9";
-        if (!RegisterHotKey(window, Stop, 0, 0x79)) failed += " F10";
+        const uint NoRepeat = 0x4000;   // MOD_NOREPEAT: holding F9 must not fire again (start, then stop at once)
+        if (!RegisterHotKey(window, Rec, NoRepeat, 0x77)) failed += " F8";
+        if (!RegisterHotKey(window, Play, NoRepeat, 0x78)) failed += " F9";
+        if (!RegisterHotKey(window, Stop, NoRepeat, 0x79)) failed += " F10";
         return failed.Trim();
     }
 

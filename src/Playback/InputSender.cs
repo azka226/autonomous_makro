@@ -18,7 +18,8 @@ class InputSender
         {
             case StepKind.Move: SetCursorPos(s.X, s.Y); break;
             case StepKind.Click:
-                if (s.Action != "up") { Mouse(ButtonFlag(s.Button, true), 0); heldButtons.Add(s.Button); }
+                // held lists keep each key/button once: a recorded auto-repeat ("key down" x30, "key up" x1) must not pile up every loop
+                if (s.Action != "up") { Mouse(ButtonFlag(s.Button, true), 0); if (!heldButtons.Contains(s.Button)) heldButtons.Add(s.Button); }
                 if (s.Action != "down") { Mouse(ButtonFlag(s.Button, false), 0); heldButtons.Remove(s.Button); }
                 break;
             case StepKind.Scroll:
@@ -27,7 +28,7 @@ class InputSender
                 break;
             case StepKind.Key:
                 int vk = KeyNames.ToVk(s.Name);
-                if (s.Action != "up") { Key(vk, false); heldKeys.Add(vk); }
+                if (s.Action != "up") { Key(vk, false); if (!heldKeys.Contains(vk)) heldKeys.Add(vk); }
                 if (s.Action != "down") { Key(vk, true); heldKeys.Remove(vk); }
                 break;
             case StepKind.Type:

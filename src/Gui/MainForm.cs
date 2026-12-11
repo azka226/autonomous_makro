@@ -26,12 +26,14 @@ class MainForm : Form
     // running state
     Player player;            // not null while playing
     int currentLoop;
+    volatile int latestLoop;  // set by the player thread
+    int loopUiPending;        // 1 = a loop refresh is already posted to the UI thread
     string message = "Ready";
 
     ToolStrip bar;
     ToolStripButton btnOpen, btnSave, btnRec, btnPlay, btnEdit;
     ToolStripDropDownButton btnSpeed, btnLoop, btnPrefs;
-    ToolStripMenuItem miTopMost, miHide, miSimplify, miCustomSpeed;
+    ToolStripMenuItem miTopMost, miHide, miSimplify, miCustomSpeed, miCustomLoops;
     Label status;
     Bitmap icoPlay, icoStop, icoRec;
 
@@ -71,7 +73,7 @@ class MainForm : Form
         btnOpen = Button("open", "Open\nCtrl+O", "Open a .mak macro file", OnOpen);
         btnSave = Button("save", "Save\nCtrl+S", "Save the macro as a .mak file", () => OnSave());
         btnRec = Button("rec", "Rec\nF8", "Record mouse and keyboard (F8). Press F8 or F10 to stop.", () => OnRec(true));
-        btnPlay = Button("play", "Play\nF9", "Play the macro (F9). Press F9 or F10 to stop.", OnPlay);
+        btnPlay = Button("play", "Play\nF9", "Play the macro (F9). Press F9 or F10 to stop.", () => { if (!FromPlayback()) OnPlay(); });
         btnEdit = Button("edit", "Edit\nCtrl+E", "Edit the steps: change, insert, delete or reorder them", OnEdit);
 
         btnSpeed = MenuButton("speed", "Choose the playback speed");
@@ -85,7 +87,8 @@ class MainForm : Form
         foreach (int n in new int[] { 1, 2, 5, 10, 0 })
             AddItem(btnLoop, n == 1 ? "Once" : n == 0 ? "Forever (until F10)" : n + " times", n, (v) => { loops = (int)v; });
         btnLoop.DropDownItems.Add(new ToolStripSeparator());
-        btnLoop.DropDownItems.Add("Custom count...", null, (s, e) => AskLoops());
+        miCustomLoops = new ToolStripMenuItem("Custom count...", null, (s, e) => AskLoops());
+        btnLoop.DropDownItems.Add(miCustomLoops);
         btnLoop.DropDownItems.Add("Pause between loops...", null, (s, e) => AskPause());
 
         btnPrefs = MenuButton("prefs", "Preferences and help");
@@ -196,7 +199,8 @@ class MainForm : Form
         player.Speed = speed;
         player.Loops = loops;
         player.LoopPauseMs = loopPauseMs;
-        player.OnLoop = (cur, total) => Ui(() => { currentLoop = cur; UpdateUi(); });
+        // At Max speed a short macro loops thousands of times a second: post at most one refresh at a time.
+        player.OnLoop = (cur, total) => { latestLoop = cur; if (Interlocked.Exchange(ref loopUiPending, 1) == 0) Ui(() => { loopUiPending = 0; currentLoop = latestLoop; UpdateUi(); }); };
         Player p = player;
         Macro m = macro;
         message = "";
@@ -375,7 +379,7 @@ class MainForm : Form
     static void SetOn(ToolStripMenuItem mi, bool on)
     {
         mi.Checked = on;
-        string t = mi.Text.EndsWith(OnMark) ? mi.Text.Substring(0, mi.Text.Length - OnMark.Length) : mi.Text;
+        string t = mi.Text.EndsWith(OnMark, StringComparison.Ordinal) ? mi.Text.Substring(0, mi.Text.Length - OnMark.Length) : mi.Text;
         mi.Text = on ? t + OnMark : t;
     }
 
@@ -409,7 +413,10 @@ class MainForm : Form
         }
         miCustomSpeed.Text = preset ? "Custom speed..." : "Custom speed... (" + SpeedText(speed) + ")";
         SetOn(miCustomSpeed, !preset);
-        foreach (ToolStripItem i in btnLoop.DropDownItems) { ToolStripMenuItem mi = i as ToolStripMenuItem; if (mi != null && mi.Tag != null) SetOn(mi, (int)mi.Tag == loops); }
+        bool presetLoops = false;
+        foreach (ToolStripItem i in btnLoop.DropDownItems) { ToolStripMenuItem mi = i as ToolStripMenuItem; if (mi != null && mi.Tag != null) { SetOn(mi, (int)mi.Tag == loops); if (mi.Checked) presetLoops = true; } }
+        miCustomLoops.Text = presetLoops ? "Custom count..." : "Custom count... (" + loops + ")";
+        SetOn(miCustomLoops, !presetLoops);
         SetOn(miTopMost, TopMost);
         SetOn(miHide, hideWhilePlaying);
         SetOn(miSimplify, simplifyMoves);
@@ -496,8 +503,14 @@ class MainForm : Form
         return base.ProcessCmdKey(ref msg, keyData);
     }
 
+    // True while handling input that our own Player sent (a macro click on the Stop button or the X, or its Alt+F4):
+    // that must not stop or close anything, only the user's real input may.
+    static bool FromPlayback() { return GetMessageExtraInfo() == (IntPtr)InputTag.Magic; }
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetMessageExtraInfo();
+
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
+        if (player != null && e.CloseReason == CloseReason.UserClosing && FromPlayback()) { e.Cancel = true; return; }
         if (player != null) player.Stop();
         StopRecording(true);          // keep what was recorded so far; ConfirmDiscard offers to save it
         if (!ConfirmDiscard()) { e.Cancel = true; return; }

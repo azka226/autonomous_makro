@@ -26,6 +26,7 @@ static class Program
             Player p = new Player();
             if (args.Length >= 3) p.Speed = double.Parse(args[2], System.Globalization.CultureInfo.InvariantCulture);
             if (args.Length >= 4) p.Loops = int.Parse(args[3]);
+            if (p.Loops < 0) throw new ArgumentException("Loops must be 0 (forever) or more, not " + p.Loops + ".");
             return p.Play(MakFile.Load(args[1])) ? 0 : 1;
         }
         catch (Exception e)

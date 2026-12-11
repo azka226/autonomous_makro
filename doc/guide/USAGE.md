@@ -34,7 +34,7 @@ Exit codes: `0` = finished, `1` = stopped with F10, `2` = error (a message box s
 - **Speed** changes only the `wait` steps. Mouse moves and clicks still happen in the same order.
 - Pick a preset (0.25x to 10x, Max), or **Speed → Custom speed...** and type any value from 0.01 to 100, e.g. `1.5` or `0.3` (a comma such as `1,5` works too).
 - If the target app can't keep up at high speed, use 1x or add `wait` steps.
-- **Loop:** use an exact number (e.g. 5) and it stops by itself, or 0 to repeat forever until F10.
+- **Loop:** use an exact number (e.g. 5) and it stops by itself, or 0 to repeat forever until F10. Any other count: **Loop → Custom count...**; the menu then shows it, e.g. `Custom count... (7) ✔`.
 
 ## 5. Edit a macro
 A `.mak` file is plain text, so you can open it in Notepad. Each line is one step:
